@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "acn-output-uncapped-equal-step-launch-cost-2026-07-18",
+  "status": "dry_run_only_pending_authorization",
+  "claim_boundary": {
+    "statement": "This packet is an operational and cost preflight only; it contains no new empirical evidence about ACN.",
+    "forbidden_inferences": [
+      "ACN improves validation BPB",
+      "ACN is eligible for the ten-minute leaderboard",
+      "a smoke run at or below five dollars is scientific evidence",
+      "an incomplete or substituted run satisfies the preregistered gate"
+    ]
+  },
+  "science_binding": {
+    "required_branch": "submission/acn-output-accumulator",
+    "repository_ref": "90457e7e3d7c3474d59148dc2a98f35a59954f33",
+    "manifest_path": "acn_no_cap_gate.json",
+    "manifest_sha256": "163bb91d7730169d6fa3d60c921ac30110b2f1a5dd4ca630203c1f0b5af5026d",
+    "manifest_id": "acn-output-uncapped-equal-step-gate-2026-07-18",
+    "train_source_path": "train_gpt.py",
+    "train_source_sha256": "08acee9ac48924f95eccc092b87adefa8e2a39d80cef8c2aad4224d8ec92f553",
+    "data_manifest_path": "data/manifest.json",
+    "data_manifest_sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6"
+  },
+  "execution_contract": {
+    "mode": "dry_run_only",
+    "planned_runs": 6,
+    "attempts_per_run": 1,
+    "retries": 0,
+    "concurrency": 1,
+    "gpu_count_per_run": 8,
+    "hardware": "8xH100-SXM",
+    "maximum_billable_hours_per_run": "1.00",
+    "hard_stop_if_incomplete": true,
+    "incomplete_run_disposition": "invalid_evidence_stop_no_retry",
+    "credentials_allowed_by_this_packet": false,
+    "network_allowed_by_this_packet": false,
+    "job_launch_allowed_by_this_packet": false,
+    "dry_run_command": [
+      "python3",
+      "scripts/acn_launch_preflight.py",
+      "dry-run",
+      "--packet",
+      "acn_launch_packet.json"
+    ]
+  },
+  "cost_contract": {
+    "currency": "USD",
+    "pricing_basis": "all_in_gpu_hour_acceptance_ceiling_not_a_market_quote",
+    "maximum_all_in_usd_per_gpu_hour": "3.1250",
+    "maximum_ancillary_usd": "15.00",
+    "cumulative_cap_usd": "165.00",
+    "formula": "planned_runs * attempts_per_run * gpu_count_per_run * maximum_billable_hours_per_run * maximum_all_in_usd_per_gpu_hour + maximum_ancillary_usd",
+    "provider_requirements": [
+      "the selected offer's all-in GPU-hour rate must not exceed the registered ceiling",
+      "a provider-side hard cumulative spend limit must not exceed the authorized amount",
+      "storage, egress, taxes, and fees not included in the GPU-hour rate must fit inside the ancillary cap",
+      "automatic restart, retry, and replacement-instance features must be disabled"
+    ]
+  },
+  "one_shot_authorization": {
+    "provider": null,
+    "provider_offer_id": null,
+    "maximum_cumulative_usd": null
+  }
+}

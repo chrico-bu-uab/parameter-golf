@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "acn-output-uncapped-equal-step-gate-2026-07-18",
+  "status": "predeclared_not_run",
+  "claim_type": "quantitative_result",
+  "statement": "Whether ACN output accumulation merits an equal-clock confirmation is not yet evaluated.",
+  "qualifiers": [
+    "three fixed seeds",
+    "20000 completed optimizer steps per arm",
+    "MAX_WALLCLOCK_SECONDS=0 isolates equal-step behavior",
+    "this gate cannot establish ten-minute record eligibility"
+  ],
+  "quality_flags": ["not_evaluated", "compute_not_authorized"],
+  "source": {
+    "path": "train_gpt.py",
+    "sha256": "08acee9ac48924f95eccc092b87adefa8e2a39d80cef8c2aad4224d8ec92f553"
+  },
+  "protocol": {
+    "seeds": [1337, 20260430, 20260718],
+    "iterations": 20000,
+    "max_wallclock_seconds": 0,
+    "world_size": 8,
+    "hardware": "8xH100-SXM",
+    "data_path": "./data/datasets/fineweb10B_sp1024/",
+    "tokenizer_path": "./data/tokenizers/fineweb_1024_bpe.model",
+    "vocab_size": 1024,
+    "validation_cadence": 0
+  },
+  "arms": [
+    {"name": "baseline", "environment": {"ACN_OUTPUT": "0"}},
+    {"name": "candidate", "environment": {"ACN_OUTPUT": "1"}}
+  ],
+  "decision": {
+    "minimum_mean_val_bpb_improvement": 0.002,
+    "minimum_seed_wins": 2,
+    "maximum_mean_step_time_ratio": 1.03,
+    "maximum_artifact_bytes": 16000000,
+    "kill_if_mean_improvement_nonpositive": true,
+    "next_stage_if_graduated": "three-seed matched ten-minute equal-clock gate"
+  },
+  "evidence_contract": {
+    "schema_version": 1,
+    "fields": [
+      "schema_version",
+      "seed",
+      "arm",
+      "iterations",
+      "max_wallclock_seconds",
+      "completed_steps",
+      "final_val_bpb",
+      "average_step_ms",
+      "artifact_bytes",
+      "config_sha256",
+      "source_log_path",
+      "source_log_sha256"
+    ]
+  }
+}
