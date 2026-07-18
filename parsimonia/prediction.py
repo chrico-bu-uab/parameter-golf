@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from parsimonia.statistical_design import plus_one_p_floor, plus_one_p_value
+
 
 PREDICTION_SCHEMA_NAME = "parsimonia.geometry_prediction_result"
 PREDICTION_SCHEMA_VERSION = 1
@@ -66,10 +68,13 @@ def evaluate_prediction(
     observed = spearman(x, y)
     depth_rho = spearman(np.arange(len(x), dtype=np.float64), y)
     circular = np.asarray([spearman(np.roll(x, shift), y) for shift in range(1, len(x))])
-    circular_p = float((np.sum(circular >= observed) + 1) / (len(circular) + 1))
+    circular_p = float(plus_one_p_value(int(np.sum(circular >= observed)), len(circular)))
+    circular_floor = plus_one_p_floor(len(circular))
     rng = np.random.default_rng(seed)
     unrestricted = np.asarray([spearman(rng.permutation(x), y) for _ in range(permutations)])
-    unrestricted_p = float((np.sum(unrestricted >= observed) + 1) / (permutations + 1))
+    unrestricted_p = float(
+        plus_one_p_value(int(np.sum(unrestricted >= observed)), permutations)
+    )
     return {
         "schema_name": PREDICTION_SCHEMA_NAME,
         "schema_version": PREDICTION_SCHEMA_VERSION,
@@ -85,9 +90,7 @@ def evaluate_prediction(
         "circular_shift_null": {
             "rhos": circular.tolist(),
             "p_one_sided_plus_one": circular_p,
-            # The denominator is len(circular) + 1 == len(x), and the numerator
-            # is count + 1 with count >= 0, so the smallest reachable p is 1/len(x).
-            "min_attainable_p_one_sided_plus_one": 1.0 / len(x),
+            "min_attainable_p_one_sided_plus_one": float(circular_floor),
             "preserves_serial_structure": True,
             "confirmatory": False,
             "role": "screening_and_falsification_only",

@@ -50,6 +50,22 @@ The offline path is:
    stamps the null `confirmatory: False`; a separate confirmatory estimand whose
    minimum p is below α is still required before any prediction can be claimed.
 
+   The resolution arithmetic is executable and exact rather than entrusted to prose:
+
+   ```bash
+   python scripts/check_statistical_design.py \
+     --null-samples 8 --alpha 0.10 --alpha 0.05 \
+     --require-feasible-under p_le_alpha
+   ```
+
+   Here eight non-identity shifts plus the plus-one correction give denominator
+   nine. The checker reports floor `1/9` and exits 2 because the registered
+   screening design is not confirmatory under either `p < alpha` or
+   `p <= alpha`. It reports both boundaries explicitly: the minimum null-sample
+   counts are 10 and 20 for strict inequality, versus 9 and 19 for inclusive
+   inequality. Any future gate must name its comparison rule rather than inherit a
+   hidden convention.
+
 Every layer and arm uses the same ordered `[context, position]` rows.  Atlas
 measurements propose hypotheses; they never decide model graduation. Held-out
 BPB remains the independent outcome.
