@@ -66,6 +66,12 @@ The offline path is:
    inequality. Any future gate must name its comparison rule rather than inherit a
    hidden convention.
 
+   The fragile counting invariant also has a pinned Lean companion in
+   `formal/`. Run `sh formal/check.sh` to kernel-check the exact rational
+   lower bound and the strict/inclusive boundaries. Its proof boundary is narrow:
+   it certifies resolution arithmetic, not null validity, exchangeability, power,
+   multiplicity, the Python implementation, or scientific value.
+
 Every layer and arm uses the same ordered `[context, position]` rows.  Atlas
 measurements propose hypotheses; they never decide model graduation. Held-out
 BPB remains the independent outcome.
