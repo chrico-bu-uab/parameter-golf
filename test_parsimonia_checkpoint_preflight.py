@@ -46,7 +46,7 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
             set(result["per_job_worst_case_usd"].values()),
             {"0.92"},
         )
-        self.assertFalse(result["checkpoint_runner_ready"])
+        self.assertTrue(result["checkpoint_runner_ready"])
         self.assertFalse(result["immutable_image_ready"])
         self.assertFalse(result["provider_offer_ready"])
         self.assertFalse(result["launch_permitted_by_preflight"])
@@ -96,10 +96,10 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "entirely null or entirely populated"):
             _validate_modified(campaign)
 
-    def test_missing_runner_cannot_claim_a_path(self) -> None:
+    def test_runner_hash_binding_fails_closed(self) -> None:
         campaign = _load_campaign()
-        campaign["science_registration"]["checkpoint_runner"]["path"] = "train_gpt.py"
-        with self.assertRaisesRegex(ValueError, "null path"):
+        campaign["science_registration"]["checkpoint_runner"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "sha256 mismatch"):
             _validate_modified(campaign)
 
     def test_partial_authorization_fails_closed(self) -> None:

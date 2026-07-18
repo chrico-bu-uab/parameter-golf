@@ -46,6 +46,8 @@ SCIENCE_FIELDS = {
 FILE_FIELDS = {"path", "sha256", "bytes"}
 ARM_FIELDS = {"name", "environment"}
 TRAINING_FIELDS = {
+    "model",
+    "optimizer",
     "iterations",
     "checkpoint_step",
     "world_size",
@@ -60,6 +62,33 @@ TRAINING_FIELDS = {
     "final_validation_allowed",
     "checkpoint_pair_order",
     "only_registered_arm_difference",
+    "train_log_every",
+}
+MODEL_FIELDS = {
+    "vocab_size",
+    "num_layers",
+    "model_dim",
+    "num_heads",
+    "num_kv_heads",
+    "mlp_mult",
+    "tie_embeddings",
+    "tied_embed_init_std",
+    "logit_softcap",
+    "rope_base",
+    "qk_gain_init",
+}
+OPTIMIZER_FIELDS = {
+    "tied_embed_lr",
+    "matrix_lr",
+    "scalar_lr",
+    "muon_momentum",
+    "muon_backend_steps",
+    "muon_momentum_warmup_start",
+    "muon_momentum_warmup_steps",
+    "beta1",
+    "beta2",
+    "adam_eps",
+    "grad_clip_norm",
 }
 RUNNER_FIELDS = {"status", "path", "sha256", "required_behavior"}
 ROUND_FIELDS = {
@@ -358,6 +387,32 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
 
     training = _exact(science["training_contract"], TRAINING_FIELDS, "training_contract")
     expected_training = {
+        "model": {
+            "vocab_size": 1024,
+            "num_layers": 9,
+            "model_dim": 512,
+            "num_heads": 8,
+            "num_kv_heads": 4,
+            "mlp_mult": 2,
+            "tie_embeddings": True,
+            "tied_embed_init_std": 0.005,
+            "logit_softcap": 30.0,
+            "rope_base": 10000.0,
+            "qk_gain_init": 1.5,
+        },
+        "optimizer": {
+            "tied_embed_lr": 0.05,
+            "matrix_lr": 0.04,
+            "scalar_lr": 0.04,
+            "muon_momentum": 0.95,
+            "muon_backend_steps": 5,
+            "muon_momentum_warmup_start": 0.85,
+            "muon_momentum_warmup_steps": 500,
+            "beta1": 0.9,
+            "beta2": 0.95,
+            "adam_eps": 1e-8,
+            "grad_clip_norm": 0.0,
+        },
         "iterations": 256,
         "checkpoint_step": 256,
         "world_size": 1,
@@ -372,7 +427,10 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
         "final_validation_allowed": False,
         "checkpoint_pair_order": ["baseline", "acn"],
         "only_registered_arm_difference": "ACN_OUTPUT",
+        "train_log_every": 200,
     }
+    _exact(training["model"], MODEL_FIELDS, "training_contract.model")
+    _exact(training["optimizer"], OPTIMIZER_FIELDS, "training_contract.optimizer")
     if training != expected_training:
         raise ValueError("training_contract differs from the registered 256-step training-only protocol")
 

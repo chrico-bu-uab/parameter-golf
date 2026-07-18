@@ -29,9 +29,12 @@ Validation tokens are not allowed on the Pod. Only the two hash-bound
 `fineweb_train_*.bin` shards and tokenizer may be staged. The existing
 `train_gpt.py` unconditionally loads and finally evaluates its validation glob,
 even when `VAL_LOSS_EVERY=0`; it therefore **cannot execute this registration**.
-A checkpoint-only runner must first be implemented, tested, committed, and
-hash-bound. Renaming training data to satisfy the validation glob is also
-forbidden because it would obscure the evidence boundary.
+The separately implemented `scripts/train_parsimonia_checkpoints.py` runner is
+tested and hash-bound by the campaign. It accepts only the two exact registered
+training-shard paths, starts each arm in a fresh process, and emits raw
+checkpoints plus provenance-bound result manifests. Renaming training data to
+satisfy the validation glob remains forbidden because it would obscure the
+evidence boundary.
 
 The untouched job remains locked until the discovery artifacts exist and the
 prediction configuration is frozen by SHA-256. The present registration keeps
@@ -126,8 +129,8 @@ The non-network audit on 2026-07-18 found:
 - `curl`, Docker, SSH, SCP, and rsync installed;
 - three SSH public keys, including a RunPod-named key;
 - no `runpodctl` command and no RunPod Python package;
-- no checkpoint-only runner, immutable image digest, provider quote/offer
-  binding, artifact watchdog, or launch authorization.
+- no immutable image digest, provider quote/offer binding, artifact watchdog,
+  or launch authorization.
 
 Thus the credentials and REST tooling are materially capable of making a
 provider request, but the campaign is **not launch-ready**. In particular, the
