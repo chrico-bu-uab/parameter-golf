@@ -171,6 +171,11 @@ The local ACN output-accumulator branch has a separate, predeclared equal-step
 research gate in [ACN_GATE.md](ACN_GATE.md). It has not been run and cannot be
 treated as record evidence; its strict evaluator never launches training.
 
+That gate is now contest-era history. Post-contest work lives on the separate
+`research/parsimonia` branch and begins with passive hidden-state measurement;
+see [PARSIMONIA.md](PARSIMONIA.md). The historical manifest remains immutable
+and is expected to fail its branch/source binding on the research branch.
+
 By default, this command prints `train_loss` step logs during training and prints `val_loss`, `val_bpb`, and compressed model size in the final `final_int8_zlib_roundtrip` lines at the end. If you want periodic validation logs during the run, set `VAL_LOSS_EVERY`, for example `VAL_LOSS_EVERY=200`. For the baseline config, the final `val_bpb` should land around ~1.2 with a compressed model size under 16MB.
 
 For dataset export, tokenizer export, and docs-cache rebuild instructions, see [data/README.md](data/README.md).

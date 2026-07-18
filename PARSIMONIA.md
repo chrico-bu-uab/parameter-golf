@@ -1,0 +1,78 @@
+# Parsimonia
+
+Parsimonia is the post-contest research line: small language models treated as
+measured and eventually controlled dynamical systems.  The first question is
+whether the geometry of intermediate representations predicts which block
+states are useful to an ACN-style readout.  Dynamic routing and conducted
+recurrence remain downstream hypotheses, not assumptions built into Phase 0.
+
+The contest submission, ACN gate, cost packet, and record rules remain frozen
+on their historical branch.  Nothing in Parsimonia is a leaderboard result or
+a continuation of the unrun 20,000-step contest gate.
+
+## Phase 0: hidden-state atlas contract
+
+`GPT.forward_atlas()` exposes a separate inference-only trajectory with stages:
+
+```text
+embedding -> block_00 -> ... -> block_N -> readout
+```
+
+The ordinary training `forward()` uses the same factored state path, and tests
+prove that its cross-entropy is identical to manually scoring the atlas
+readout.  No hook, intrinsic-dimension estimator, NumPy conversion, or artifact
+write runs in the compiled training loop.
+
+The offline path is:
+
+1. `scripts/make_atlas_probe.py` creates fixed, non-overlapping contexts and
+   positions from a hash-bound **training** shard. Validation data is forbidden.
+2. `scripts/capture_atlas.py` loads a hash-bound checkpoint and captures only
+   those positions. Its JSON config has no missing-key fallbacks.
+3. `scripts/analyze_atlas.py` verifies the trace and an explicit CoPhy checkout,
+   then reports RMS-normalized participation ratio, CoPhy's Levina-Bickel k-NN
+   dimension, adjacent-layer neighborhood retention with row-permutation nulls,
+   linear CKA to the final state, and ACN readout displacement.
+
+Every layer and arm uses the same ordered `[context, position]` rows.  Atlas
+measurements propose hypotheses; they never decide model graduation. Held-out
+BPB remains the independent outcome.
+
+Run the local contract tests with:
+
+```sh
+.venv/bin/python -m unittest -v test_parsimonia_atlas.py
+```
+
+The historical ACN gate tests are branch-bound and should be run from
+`submission/acn-output-accumulator`, not from `research/parsimonia`.
+
+## Current evidence boundary
+
+There are no retained paired baseline/ACN PyTorch checkpoints. The H100 work
+preserved logs but not `final_model.pt`; the available MLX models are short,
+differently configured smokes. Consequently Phase 0 currently establishes the
+capture and analysis contract only. It contains no empirical claim about
+representation geometry or ACN.
+
+A future paired checkpoint campaign must use identical seeds, steps, data
+order, probe rows, and model shape. Discovery geometry stays on training-only
+probe tokens. Any publishable performance claim requires a newly sealed
+holdout because the old contest validation split has already been inspected
+repeatedly.
+
+## Research order
+
+1. Capture and validate the passive atlas on paired checkpoints.
+2. Test whether geometry predicts independently measured layer-ablation value.
+3. Freeze a four-arm screen: baseline, scalar ACN, token-conditioned Atlas
+   router, and router plus occupancy balance.
+4. Confirm any equal-step survivor under equal clock.
+5. Add passive recurrent orbit meters; build a smooth conductor only if those
+   meters predict held-out failure.
+6. Keep structured token embeddings and controlled-overlap adapters as
+   separately gated moonshots.
+
+Paid compute, a push/PR, publication, and employer contact each require their
+own explicit authorization. Local implementation and synthetic tests do not
+authorize any of them.

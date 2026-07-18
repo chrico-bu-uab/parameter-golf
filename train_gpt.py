@@ -701,7 +701,17 @@ class GPT(nn.Module):
             if isinstance(module, nn.Linear) and getattr(module, "_zero_init", False):
                 nn.init.zeros_(module.weight)
 
-    def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+    def encode_hidden_states(
+        self,
+        input_ids: Tensor,
+    ) -> tuple[Tensor, Tensor, tuple[Tensor, ...]]:
+        """Encode tokens and expose the block trajectory for offline research.
+
+        The training forward uses this same path, so an atlas trace cannot drift
+        from the model being scored.  Callers must sample the returned tensors
+        outside the compiled training loop; intrinsic-dimension work never runs
+        on the training hot path.
+        """
         x = self.tok_emb(input_ids)
         x = F.rms_norm(x, (x.size(-1),))
         x0 = x
@@ -719,10 +729,30 @@ class GPT(nn.Module):
             x = self.blocks[self.num_encoder_layers + i](x, x0)
             hidden_states.append(x)
 
+        return x0, x, tuple(hidden_states)
+
+    def apply_output_readout(self, x: Tensor, hidden_states: tuple[Tensor, ...]) -> Tensor:
+        """Apply the optional ACN accumulator to a completed block trajectory."""
         if self.output_scales is not None:
             scales = self.output_scales.to(dtype=x.dtype)
             for i, h in enumerate(hidden_states):
                 x = x + scales[i] * h
+        return x
+
+    def forward_atlas(self, input_ids: Tensor) -> Tensor:
+        """Return embedding, every block state, and final pre-norm readout.
+
+        Shape: ``[batch, tokens, stages, hidden_dim]``.  The baseline readout
+        deliberately duplicates the last block; a nonzero ACN readout exposes
+        the accumulator displacement as a separately named stage.
+        """
+        x0, x, hidden_states = self.encode_hidden_states(input_ids)
+        readout = self.apply_output_readout(x, hidden_states)
+        return torch.stack((x0, *hidden_states, readout), dim=2)
+
+    def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+        _, x, hidden_states = self.encode_hidden_states(input_ids)
+        x = self.apply_output_readout(x, hidden_states)
 
         x = self.final_norm(x).reshape(-1, x.size(-1))
         targets = target_ids.reshape(-1)
