@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from parsimonia.atlas import SCHEMA_VERSION, save_trace_archive
+from parsimonia.probe import load_json_no_duplicates, load_probe_manifest
 from train_gpt import CastedLinear, GPT, restore_low_dim_params_to_fp32
 
 
@@ -27,10 +28,8 @@ _CONFIG_KEYS = {
     "training_step",
     "checkpoint_path",
     "checkpoint_sha256",
-    "token_ids_path",
-    "token_ids_sha256",
-    "positions_path",
-    "positions_sha256",
+    "probe_manifest_path",
+    "probe_manifest_sha256",
     "output_path",
     "train_gpt_sha256",
     "device",
@@ -75,7 +74,7 @@ def _verified_file(value: str, expected_sha: str, label: str) -> Path:
 
 
 def load_config(path: Path) -> dict:
-    config = json.loads(path.read_text(encoding="utf-8"))
+    config = load_json_no_duplicates(path)
     if set(config) != _CONFIG_KEYS:
         raise ValueError(f"capture config keys must be exactly {sorted(_CONFIG_KEYS)}")
     if config["schema_version"] != SCHEMA_VERSION:
@@ -116,32 +115,16 @@ def capture_from_config(config_path: Path) -> dict:
     checkpoint = _verified_file(
         config["checkpoint_path"], config["checkpoint_sha256"], "checkpoint_path"
     )
-    token_path = _verified_file(
-        config["token_ids_path"], config["token_ids_sha256"], "token_ids_path"
-    )
-    position_path = _verified_file(
-        config["positions_path"], config["positions_sha256"], "positions_path"
+    token_ids, positions, probe_manifest = load_probe_manifest(
+        Path(config["probe_manifest_path"]), config["probe_manifest_sha256"]
     )
     output_path = Path(config["output_path"])
     if not output_path.is_absolute():
         raise ValueError("output_path must be absolute")
 
-    token_ids = np.load(token_path, allow_pickle=False)
-    positions = np.load(position_path, allow_pickle=False)
-    if token_ids.ndim != 2 or not np.issubdtype(token_ids.dtype, np.integer):
-        raise ValueError("token_ids must be a two-dimensional integer array")
-    if positions.ndim != 2 or positions.shape[1] != 2 or not np.issubdtype(positions.dtype, np.integer):
-        raise ValueError("positions must contain integer [context, position] rows")
-    if len({tuple(row) for row in positions.tolist()}) != len(positions):
-        raise ValueError("positions must be unique")
-    if positions.tolist() != sorted(positions.tolist()):
-        raise ValueError("positions must be lexicographically ordered")
-    if (positions < 0).any():
-        raise ValueError("positions cannot be negative")
-    if (positions[:, 0] >= token_ids.shape[0]).any() or (positions[:, 1] >= token_ids.shape[1]).any():
-        raise ValueError("positions exceed the token probe bounds")
     if token_ids.min() < 0 or token_ids.max() >= int(config["model"]["vocab_size"]):
         raise ValueError("token_ids fall outside model vocabulary")
+    input_ids = token_ids[:, :-1]
 
     device = torch.device(config["device"])
     model = _build_model(config, checkpoint, device)
@@ -152,9 +135,9 @@ def capture_from_config(config_path: Path) -> dict:
     batch_size = int(config["capture_batch_size"])
     stage_chunks: list[np.ndarray] = []
     with torch.no_grad():
-        for start in range(0, len(token_ids), batch_size):
-            stop = min(start + batch_size, len(token_ids))
-            batch = torch.from_numpy(token_ids[start:stop].astype(np.int64, copy=False)).to(device)
+        for start in range(0, len(input_ids), batch_size):
+            stop = min(start + batch_size, len(input_ids))
+            batch = torch.from_numpy(input_ids[start:stop].astype(np.int64, copy=False)).to(device)
             states = atlas_forward(batch)
             mask = (positions[:, 0] >= start) & (positions[:, 0] < stop)
             selected = positions[mask]
@@ -179,8 +162,9 @@ def capture_from_config(config_path: Path) -> dict:
         "seed": int(config["seed"]),
         "training_step": int(config["training_step"]),
         "checkpoint_sha256": config["checkpoint_sha256"],
-        "token_ids_sha256": config["token_ids_sha256"],
-        "positions_sha256": config["positions_sha256"],
+        "probe_manifest_sha256": config["probe_manifest_sha256"],
+        "token_ids_sha256": probe_manifest["tokens_sha256"],
+        "positions_sha256": probe_manifest["positions_sha256"],
         "train_gpt_sha256": config["train_gpt_sha256"],
         "model": config["model"],
         "dtype": config["dtype"],

@@ -20,6 +20,7 @@ from parsimonia.atlas import (
 )
 from scripts.capture_atlas import capture_from_config, load_config
 from scripts.make_atlas_probe import make_probe
+from parsimonia.probe import PROBE_SCHEMA_NAME, PROBE_SCHEMA_VERSION
 from train_gpt import GPT
 
 
@@ -151,22 +152,24 @@ class CaptureContractTests(unittest.TestCase):
     def test_training_probe_is_deterministic_and_hash_bound(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            shard = root / "train.bin"
+            shard = root / "fineweb_train_000000.bin"
             header = np.zeros(256, dtype="<i4")
             header[0] = 20240520
             header[1] = 1
             header[2] = 128
             with shard.open("wb") as handle:
                 header.tofile(handle)
-                np.arange(128, dtype="<u2").tofile(handle)
+                (np.arange(128, dtype="<u2") % 32).tofile(handle)
             token_path = root / "probe_tokens.npy"
             position_path = root / "probe_positions.npy"
             manifest_path = root / "probe.json"
             config_path = root / "config.json"
             config = {
-                "schema_version": 1,
+                "schema_name": PROBE_SCHEMA_NAME,
+                "schema_version": PROBE_SCHEMA_VERSION,
                 "source_shard": str(shard),
                 "source_shard_sha256": _sha256(shard),
+                "source_split_role": "training",
                 "tokens_output": str(token_path),
                 "positions_output": str(position_path),
                 "manifest_output": str(manifest_path),
@@ -185,7 +188,7 @@ class CaptureContractTests(unittest.TestCase):
             self.assertEqual(first_tokens, token_path.read_bytes())
             self.assertEqual(first_positions, position_path.read_bytes())
             self.assertEqual(first["split_role"], "training_probe_only")
-            self.assertEqual(np.load(token_path, allow_pickle=False).shape, (4, 8))
+            self.assertEqual(np.load(token_path, allow_pickle=False).shape, (4, 9))
             self.assertEqual(np.load(position_path, allow_pickle=False).shape, (12, 2))
 
     def test_cpu_capture_from_strict_config(self) -> None:
@@ -193,16 +196,39 @@ class CaptureContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             checkpoint = root / "model.pt"
+            shard = root / "fineweb_train_000000.bin"
             token_path = root / "tokens.npy"
             position_path = root / "positions.npy"
+            manifest_path = root / "probe.json"
+            probe_config_path = root / "probe-config.json"
             output_path = root / "atlas.npz"
             config_path = root / "capture.json"
             torch.save(model.state_dict(), checkpoint)
-            with token_path.open("wb") as handle:
-                np.save(handle, np.asarray([[1, 2, 3, 4], [5, 6, 7, 8]], dtype=np.uint16))
-            positions = np.asarray([[0, 1], [0, 3], [1, 1], [1, 3]], dtype=np.int64)
-            with position_path.open("wb") as handle:
-                np.save(handle, positions)
+            header = np.zeros(256, dtype="<i4")
+            header[0] = 20240520
+            header[1] = 1
+            header[2] = 64
+            with shard.open("wb") as handle:
+                header.tofile(handle)
+                (np.arange(64, dtype="<u2") % 32).tofile(handle)
+            probe_config = {
+                "schema_name": PROBE_SCHEMA_NAME,
+                "schema_version": PROBE_SCHEMA_VERSION,
+                "source_shard": str(shard),
+                "source_shard_sha256": _sha256(shard),
+                "source_split_role": "training",
+                "tokens_output": str(token_path),
+                "positions_output": str(position_path),
+                "manifest_output": str(manifest_path),
+                "context_length": 3,
+                "n_contexts": 2,
+                "positions_per_context": 2,
+                "minimum_position": 0,
+                "seed": 19,
+            }
+            probe_config_path.write_text(json.dumps(probe_config), encoding="utf-8")
+            make_probe(probe_config_path)
+            positions = np.load(position_path, allow_pickle=False)
             source = Path(__file__).resolve().parent / "train_gpt.py"
             config = {
                 "schema_version": 1,
@@ -211,10 +237,8 @@ class CaptureContractTests(unittest.TestCase):
                 "training_step": 0,
                 "checkpoint_path": str(checkpoint),
                 "checkpoint_sha256": _sha256(checkpoint),
-                "token_ids_path": str(token_path),
-                "token_ids_sha256": _sha256(token_path),
-                "positions_path": str(position_path),
-                "positions_sha256": _sha256(position_path),
+                "probe_manifest_path": str(manifest_path),
+                "probe_manifest_sha256": _sha256(manifest_path),
                 "output_path": str(output_path),
                 "train_gpt_sha256": _sha256(source),
                 "device": "cpu",
@@ -250,6 +274,37 @@ class CaptureContractTests(unittest.TestCase):
             path.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_config(path)
+
+    def test_probe_rejects_validation_named_source(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shard = root / "fineweb_val_000000.bin"
+            header = np.zeros(256, dtype="<i4")
+            header[0] = 20240520
+            header[1] = 1
+            header[2] = 32
+            with shard.open("wb") as handle:
+                header.tofile(handle)
+                (np.arange(32, dtype="<u2") % 16).tofile(handle)
+            config = {
+                "schema_name": PROBE_SCHEMA_NAME,
+                "schema_version": PROBE_SCHEMA_VERSION,
+                "source_shard": str(shard),
+                "source_shard_sha256": _sha256(shard),
+                "source_split_role": "training",
+                "tokens_output": str(root / "tokens.npy"),
+                "positions_output": str(root / "positions.npy"),
+                "manifest_output": str(root / "probe.json"),
+                "context_length": 3,
+                "n_contexts": 2,
+                "positions_per_context": 2,
+                "minimum_position": 0,
+                "seed": 1,
+            }
+            path = root / "config.json"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fineweb_train"):
+                make_probe(path)
 
 
 if __name__ == "__main__":

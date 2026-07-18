@@ -4,18 +4,26 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 
 import numpy as np
 
+from parsimonia.probe import (
+    PROBE_SCHEMA_NAME,
+    PROBE_SCHEMA_VERSION,
+    load_json_no_duplicates,
+    sha256_file,
+)
+
 
 _KEYS = {
+    "schema_name",
     "schema_version",
     "source_shard",
     "source_shard_sha256",
+    "source_split_role",
     "tokens_output",
     "positions_output",
     "manifest_output",
@@ -28,19 +36,19 @@ _KEYS = {
 
 
 def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return sha256_file(path)
 
 
 def _load_config(path: Path) -> dict:
-    config = json.loads(path.read_text(encoding="utf-8"))
+    config = load_json_no_duplicates(path)
     if set(config) != _KEYS:
         raise ValueError(f"probe config keys must be exactly {sorted(_KEYS)}")
-    if config["schema_version"] != 1:
-        raise ValueError("probe schema_version must equal 1")
+    if config["schema_name"] != PROBE_SCHEMA_NAME:
+        raise ValueError(f"probe schema_name must equal {PROBE_SCHEMA_NAME!r}")
+    if config["schema_version"] != PROBE_SCHEMA_VERSION:
+        raise ValueError(f"probe schema_version must equal {PROBE_SCHEMA_VERSION}")
+    if config["source_split_role"] != "training":
+        raise ValueError("source_split_role must equal 'training'")
     return config
 
 
@@ -60,6 +68,8 @@ def make_probe(config_path: Path) -> dict:
     shard = Path(config["source_shard"])
     if not shard.is_absolute() or not shard.is_file():
         raise ValueError("source_shard must be an existing absolute file")
+    if not shard.name.startswith("fineweb_train_") or shard.suffix != ".bin":
+        raise ValueError("source_shard must be named fineweb_train_*.bin")
     shard_sha = _sha256(shard)
     if shard_sha != config["source_shard_sha256"]:
         raise ValueError("source shard SHA-256 mismatch")
@@ -76,13 +86,14 @@ def make_probe(config_path: Path) -> dict:
     if positions_per_context > available_positions:
         raise ValueError("positions_per_context exceeds the allowed position range")
 
+    stored_length = context_length + 1
     tokens = _read_shard(shard)
-    candidate_offsets = np.arange(0, len(tokens) - context_length + 1, context_length)
+    candidate_offsets = np.arange(0, len(tokens) - stored_length + 1, stored_length)
     if n_contexts > len(candidate_offsets):
         raise ValueError("not enough disjoint contexts in source shard")
     rng = np.random.default_rng(int(config["seed"]))
     offsets = np.sort(rng.choice(candidate_offsets, size=n_contexts, replace=False))
-    contexts = np.stack([tokens[offset : offset + context_length] for offset in offsets])
+    contexts = np.stack([tokens[offset : offset + stored_length] for offset in offsets])
     positions = np.concatenate([
         np.column_stack([
             np.full(positions_per_context, context_index, dtype=np.int64),
@@ -115,15 +126,18 @@ def make_probe(config_path: Path) -> dict:
     os.replace(position_tmp, positions_output)
 
     manifest = {
-        "schema_version": 1,
+        "schema_name": PROBE_SCHEMA_NAME,
+        "schema_version": PROBE_SCHEMA_VERSION,
         "source_shard": str(shard),
         "source_shard_sha256": shard_sha,
+        "source_split_role": "training",
         "tokens_path": str(tokens_output),
         "tokens_sha256": _sha256(tokens_output),
         "positions_path": str(positions_output),
         "positions_sha256": _sha256(positions_output),
         "context_offsets": offsets.tolist(),
-        "context_length": context_length,
+        "input_context_length": context_length,
+        "stored_tokens_per_context": stored_length,
         "n_contexts": n_contexts,
         "positions_per_context": positions_per_context,
         "minimum_position": minimum_position,

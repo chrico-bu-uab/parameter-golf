@@ -26,13 +26,24 @@ write runs in the compiled training loop.
 The offline path is:
 
 1. `scripts/make_atlas_probe.py` creates fixed, non-overlapping contexts and
-   positions from a hash-bound **training** shard. Validation data is forbidden.
+   positions from a hash-bound `fineweb_train_*.bin` shard. Probe v2 stores
+   `S+1` tokens: the first `S` are inputs and the last `S` shifted tokens are
+   the aligned next-token targets. Validation data is forbidden.
 2. `scripts/capture_atlas.py` loads a hash-bound checkpoint and captures only
    those positions. Its JSON config has no missing-key fallbacks.
 3. `scripts/analyze_atlas.py` verifies the trace and an explicit CoPhy checkout,
    then reports RMS-normalized participation ratio, CoPhy's Levina-Bickel k-NN
    dimension, adjacent-layer neighborhood retention with row-permutation nulls,
    linear CKA to the final state, and ACN readout displacement.
+4. `scripts/measure_layer_ablation.py` evaluates every block and applies a
+   static boolean identity-bypass mask *after* decoder skip injection. It
+   reports paired next-token NLL changes with a context-block bootstrap. This
+   is a causal diagnostic, not a compute-saving claim.
+5. `scripts/predict_layer_value.py` joins matching atlas and ablation artifacts.
+   Its sole primary feature is frozen as `1 - adjacent neighbor retention`; it
+   cannot search dimension, CKA, or other curves for the nicest result. The
+   circular-shift null preserves layer order well enough to prevent a
+   nine-layer, one-checkpoint correlation from masquerading as significance.
 
 Every layer and arm uses the same ordered `[context, position]` rows.  Atlas
 measurements propose hypotheses; they never decide model graduation. Held-out
@@ -41,7 +52,10 @@ BPB remains the independent outcome.
 Run the local contract tests with:
 
 ```sh
-.venv/bin/python -m unittest -v test_parsimonia_atlas.py
+.venv/bin/python -m unittest -v \
+  test_parsimonia_atlas.py \
+  test_parsimonia_ablation.py \
+  test_parsimonia_prediction.py
 ```
 
 The historical ACN gate tests are branch-bound and should be run from
@@ -52,8 +66,9 @@ The historical ACN gate tests are branch-bound and should be run from
 There are no retained paired baseline/ACN PyTorch checkpoints. The H100 work
 preserved logs but not `final_model.pt`; the available MLX models are short,
 differently configured smokes. Consequently Phase 0 currently establishes the
-capture and analysis contract only. It contains no empirical claim about
-representation geometry or ACN.
+capture, ablation, and frozen prediction contracts only. Seventeen CPU semantic,
+schema, reproducibility, and synthetic-geometry tests pass. They contain no
+empirical claim about representation geometry, block value, or ACN.
 
 A future paired checkpoint campaign must use identical seeds, steps, data
 order, probe rows, and model shape. Discovery geometry stays on training-only
@@ -64,7 +79,9 @@ repeatedly.
 ## Research order
 
 1. Capture and validate the passive atlas on paired checkpoints.
-2. Test whether geometry predicts independently measured layer-ablation value.
+2. On aligned checkpoints, test the frozen neighbor-rearrangement feature
+   against independently measured layer-ablation value. A single checkpoint is
+   descriptive; prediction requires untouched checkpoint seeds.
 3. Freeze a four-arm screen: baseline, scalar ACN, token-conditioned Atlas
    router, and router plus occupancy balance.
 4. Confirm any equal-step survivor under equal clock.

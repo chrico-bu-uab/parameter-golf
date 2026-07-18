@@ -16,6 +16,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from parsimonia.atlas import SCHEMA_VERSION, analyze_trace, load_trace_archive
 from parsimonia.cophy_bridge import load_cophy_api
+from parsimonia.probe import load_json_no_duplicates
 
 
 _KEYS = {
@@ -41,7 +42,7 @@ def _sha256(path: Path) -> str:
 
 
 def _load_config(path: Path) -> dict:
-    config = json.loads(path.read_text(encoding="utf-8"))
+    config = load_json_no_duplicates(path)
     if set(config) != _KEYS:
         raise ValueError(f"analysis config keys must be exactly {sorted(_KEYS)}")
     if config["schema_version"] != SCHEMA_VERSION:

@@ -739,6 +739,72 @@ class GPT(nn.Module):
                 x = x + scales[i] * h
         return x
 
+    def encode_hidden_states_with_block_mask(
+        self,
+        input_ids: Tensor,
+        keep_mask: Tensor,
+    ) -> tuple[Tensor, Tensor, tuple[Tensor, ...]]:
+        """Encode with a static-shape identity-bypass intervention.
+
+        Every block is evaluated, then ``keep_mask[i]`` selects either its
+        output or the tensor that entered it.  Decoder skip injection happens
+        before this selection.  Encoder skips retain the selected state, so an
+        encoder ablation propagates through the matching U-net skip.  This is a
+        causal diagnostic, not a compute-saving path.
+        """
+        if keep_mask.ndim != 1 or keep_mask.shape[0] != len(self.blocks):
+            raise ValueError("keep_mask must have shape [num_layers]")
+        if keep_mask.dtype != torch.bool:
+            raise TypeError("keep_mask must have boolean dtype")
+
+        x = self.tok_emb(input_ids)
+        x = F.rms_norm(x, (x.size(-1),))
+        x0 = x
+        skips: list[Tensor] = []
+        hidden_states: list[Tensor] = []
+
+        for i in range(self.num_encoder_layers):
+            block_input = x
+            block_output = self.blocks[i](block_input, x0)
+            x = torch.where(keep_mask[i], block_output, block_input)
+            skips.append(x)
+            hidden_states.append(x)
+        for i in range(self.num_decoder_layers):
+            if skips:
+                x = x + self.skip_weights[i].to(dtype=x.dtype)[None, None, :] * skips.pop()
+            block_index = self.num_encoder_layers + i
+            block_input = x
+            block_output = self.blocks[block_index](block_input, x0)
+            x = torch.where(keep_mask[block_index], block_output, block_input)
+            hidden_states.append(x)
+
+        return x0, x, tuple(hidden_states)
+
+    def forward_layer_ablation(
+        self,
+        input_ids: Tensor,
+        target_ids: Tensor,
+        keep_mask: Tensor,
+    ) -> Tensor:
+        """Return unreduced next-token NLL under a registered block mask.
+
+        Shape: ``[batch, tokens]``.  The ordinary training forward remains the
+        no-mask path; this separately compiled method is for offline probes.
+        """
+        _, x, hidden_states = self.encode_hidden_states_with_block_mask(input_ids, keep_mask)
+        x = self.apply_output_readout(x, hidden_states)
+        x = self.final_norm(x).reshape(-1, x.size(-1))
+        targets = target_ids.reshape(-1)
+        if self.tie_embeddings:
+            logits_proj = F.linear(x, self.tok_emb.weight)
+        else:
+            if self.lm_head is None:
+                raise RuntimeError("lm_head is required when tie_embeddings=False")
+            logits_proj = self.lm_head(x)
+        logits = self.logit_softcap * torch.tanh(logits_proj / self.logit_softcap)
+        losses = F.cross_entropy(logits.float(), targets, reduction="none")
+        return losses.reshape_as(target_ids)
+
     def forward_atlas(self, input_ids: Tensor) -> Tensor:
         """Return embedding, every block state, and final pre-norm readout.
 
