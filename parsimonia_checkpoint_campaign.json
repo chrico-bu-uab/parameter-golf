@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "campaign_id": "parsimonia-paired-checkpoint-discovery-v1-2026-07-18",
+  "status": "dry_run_only_not_authorized",
+  "claim_boundary": {
+    "statement": "This registration can produce training-only paired checkpoints for exploratory geometry and ablation analysis; it contains no empirical result and cannot establish validation or performance claims.",
+    "forbidden_inferences": [
+      "ACN improves validation BPB or training loss",
+      "neighbor rearrangement predicts block value",
+      "a 256-step checkpoint is representative of a converged model",
+      "the untouched seed is available for discovery or tuning",
+      "a failed, incomplete, substituted, or retried job satisfies this registration"
+    ]
+  },
+  "science_registration": {
+    "required_branch": "research/parsimonia",
+    "repository_ref": "317aadcdd66dc0d57de9ce0200fe760b3fc40c7c",
+    "train_source_path": "train_gpt.py",
+    "train_source_sha256": "c146f47fa1d5e68ce64058562910dfa27109b75f238cc821ac585c91c74840ee",
+    "data_manifest_path": "data/manifest.json",
+    "data_manifest_sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6",
+    "tokenizer": {
+      "path": "data/tokenizers/fineweb_1024_bpe.model",
+      "sha256": "4f5e8adb109c66b4886963bc75a7befd73bda36d27fd7102df8e9e66503b0e2a",
+      "bytes": 254483
+    },
+    "training_shards": [
+      {
+        "path": "data/datasets/fineweb10B_sp1024/fineweb_train_000000.bin",
+        "sha256": "afadf92015bbb3d5f2f51173132a191a2e4567ff33a67cc0ea4b00aed5c9bbcf",
+        "bytes": 200001024
+      },
+      {
+        "path": "data/datasets/fineweb10B_sp1024/fineweb_train_000001.bin",
+        "sha256": "96df2f72aa591d738ee39f4f3a8cdebc18f56879570b12e3a48a45b31edb5fe3",
+        "bytes": 200001024
+      }
+    ],
+    "forbidden_data_globs": [
+      "fineweb_val_*.bin"
+    ],
+    "arms": [
+      {
+        "name": "baseline",
+        "environment": {
+          "ACN_OUTPUT": "0"
+        }
+      },
+      {
+        "name": "acn",
+        "environment": {
+          "ACN_OUTPUT": "1"
+        }
+      }
+    ],
+    "training_contract": {
+      "iterations": 256,
+      "checkpoint_step": 256,
+      "world_size": 1,
+      "grad_accum_steps": 8,
+      "train_batch_tokens": 524288,
+      "train_seq_len": 1024,
+      "warmup_steps": 20,
+      "warmdown_iters": 0,
+      "max_wallclock_seconds": 0,
+      "val_loss_every": 0,
+      "validation_access_allowed": false,
+      "final_validation_allowed": false,
+      "checkpoint_pair_order": [
+        "baseline",
+        "acn"
+      ],
+      "only_registered_arm_difference": "ACN_OUTPUT"
+    },
+    "checkpoint_runner": {
+      "status": "missing_fail_closed",
+      "path": null,
+      "sha256": null,
+      "required_behavior": [
+        "must never glob, open, load, copy, or evaluate fineweb_val tokens",
+        "must run exactly 256 completed optimizer steps for each arm",
+        "must reset process, seed, and token stream before the second arm",
+        "must save raw state_dict checkpoints before any quantization",
+        "must emit completed-step, source, data, environment, and artifact hashes",
+        "must return nonzero if either arm or any required artifact is incomplete"
+      ]
+    },
+    "rounds": [
+      {
+        "role": "discovery",
+        "seed": 1337,
+        "job_id": "parsimonia-discovery-pair-1337",
+        "status": "registered_not_run",
+        "discovery_result_sha256": null,
+        "frozen_prediction_config_sha256": null
+      },
+      {
+        "role": "untouched_confirmation",
+        "seed": 20260718,
+        "job_id": "parsimonia-untouched-pair-20260718",
+        "status": "locked_until_discovery_freeze",
+        "discovery_result_sha256": null,
+        "frozen_prediction_config_sha256": null
+      }
+    ]
+  },
+  "provider_contract": {
+    "provider": "RunPod",
+    "product": "GPU Cloud Pod",
+    "api_surface": "RunPod Pods REST API plus pinned runpodctl watchdog",
+    "cloud_type": "COMMUNITY",
+    "rental_type": "ON_DEMAND_NON_INTERRUPTIBLE",
+    "gpu_type_id": "NVIDIA RTX A5000",
+    "gpu_count": 1,
+    "minimum_vram_gb": 24,
+    "maximum_returned_cost_per_hour_usd": "0.30",
+    "public_reference_rate_usd_per_hour_on_2026_07_18": "0.27",
+    "image_tag": "runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404",
+    "image_digest_sha256": null,
+    "allowed_cuda_versions": [
+      "12.8"
+    ],
+    "container_disk_gb": 20,
+    "pod_volume_gb": 0,
+    "network_volume_id": null,
+    "ports": [
+      "22/tcp"
+    ],
+    "support_public_ip": true,
+    "interruptible": false,
+    "locked": false,
+    "automatic_restart": false,
+    "retries": 0,
+    "offer_binding": {
+      "quote_query": "gpuTypes(id=NVIDIA RTX A5000), lowestPrice(gpuCount=1, secureCloud=false), uninterruptablePrice",
+      "provider_offer_id": null,
+      "data_center_id": null,
+      "machine_id": null,
+      "quoted_cost_per_hour_usd": null
+    },
+    "acceptance_requirements": [
+      "the pre-create quote must report one available Community Cloud RTX A5000 at or below 0.30 USD per hour",
+      "the create response costPerHr and adjustedCostPerHr must each be at or below 0.30 USD per hour",
+      "the created Pod must report exactly one NVIDIA RTX A5000 with at least 24 GB VRAM",
+      "the running image reference and digest must match the authorized immutable image",
+      "no Pod or network volume may be attached and no automatic restart or retry may be enabled",
+      "any post-create mismatch triggers immediate deletion and its measured charge is recorded against the campaign cap"
+    ]
+  },
+  "execution_contract": {
+    "mode": "dry_run_only",
+    "attempts_per_job": 1,
+    "retries": 0,
+    "concurrency": 1,
+    "provider_terminate_after": "3h",
+    "maximum_billable_seconds_per_job": 10800,
+    "ready_deadline_seconds": 600,
+    "input_staging_deadline_seconds": 1200,
+    "maximum_seconds_per_arm": 3600,
+    "paired_workflow_deadline_seconds": 8400,
+    "artifact_retrieval_deadline_seconds": 9600,
+    "host_delete_deadline_seconds": 9900,
+    "termination_confirmation_deadline_seconds": 10200,
+    "artifact_transfer": "scp_or_rsync_to_local_before_delete",
+    "required_remote_inputs": [
+      "registered git archive at repository_ref",
+      "two registered training shards only",
+      "registered SentencePiece tokenizer",
+      "implemented and hash-bound checkpoint-only runner"
+    ],
+    "required_artifacts_per_job": [
+      "baseline-final-step-000256.pt",
+      "acn-final-step-000256.pt",
+      "baseline.log",
+      "acn.log",
+      "pair-manifest.json",
+      "sha256sums.txt"
+    ],
+    "artifact_acceptance": [
+      "both checkpoints must be nonempty state_dict files and report exactly 256 completed optimizer steps",
+      "pair-manifest.json must bind the job, role, seed, arm environments, source, runner, tokenizer, shard, log, and checkpoint hashes",
+      "remote and local SHA-256 values must match before the Pod is deleted",
+      "no file whose provenance is a validation shard may appear in the remote input list or artifact manifest",
+      "failure to retrieve or verify every artifact invalidates the pair and does not authorize a retry"
+    ],
+    "shutdown_sequence": [
+      "the in-container workflow exits after writing and hashing the complete pair",
+      "the host retrieves the allowlisted artifacts before 9600 seconds",
+      "the host verifies hashes and requests Pod deletion no later than 9900 seconds",
+      "the host verifies TERMINATED state no later than 10200 seconds",
+      "provider-side terminate-after at 10800 seconds is the final fail-safe and may destroy unretrieved artifacts"
+    ],
+    "credentials_allowed_by_this_registration": false,
+    "provider_calls_allowed_by_this_registration": false,
+    "job_launch_allowed_by_this_registration": false
+  },
+  "jobs": [
+    {
+      "job_id": "parsimonia-discovery-pair-1337",
+      "role": "discovery",
+      "seed": 1337,
+      "arms": [
+        "baseline",
+        "acn"
+      ],
+      "status": "registered_not_run",
+      "maximum_billable_hours": "3.00",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.92"
+    },
+    {
+      "job_id": "parsimonia-untouched-pair-20260718",
+      "role": "untouched_confirmation",
+      "seed": 20260718,
+      "arms": [
+        "baseline",
+        "acn"
+      ],
+      "status": "locked_until_discovery_freeze",
+      "maximum_billable_hours": "3.00",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.92"
+    }
+  ],
+  "cost_ledger": {
+    "currency": "USD",
+    "campaign_cap_usd": "10.00",
+    "spent_to_date_usd": "0.00",
+    "reserved_job_ids": [
+      "parsimonia-discovery-pair-1337",
+      "parsimonia-untouched-pair-20260718"
+    ],
+    "reserved_worst_case_usd": "1.84",
+    "uncommitted_balance_usd": "8.16",
+    "maximum_charge_per_job_exclusive_usd": "1.00",
+    "charge_formula": "gpu_count * maximum_billable_hours * maximum_rate_usd_per_hour + maximum_ancillary_usd",
+    "failed_or_rejected_pod_charges_count_against_cap": true
+  },
+  "launch_readiness": {
+    "status": "blocked_fail_closed",
+    "blockers": [
+      "checkpoint-only runner is not implemented or hash-bound",
+      "immutable container image digest is not registered",
+      "RunPod quote, provider offer, data center, machine, and returned rate are not bound",
+      "pinned runpodctl watchdog is not installed locally",
+      "artifact retrieval and termination watchdog has not been implemented or tested",
+      "explicit launch authorization is absent"
+    ]
+  },
+  "authorization": {
+    "authorized_by": null,
+    "authorized_job_ids": null,
+    "maximum_cumulative_usd": null,
+    "authorized_at": null
+  }
+}

@@ -93,3 +93,14 @@ repeatedly.
 Paid compute, a push/PR, publication, and employer contact each require their
 own explicit authorization. Local implementation and synthetic tests do not
 authorize any of them.
+
+## Paired-checkpoint registration
+
+The next evidence inputs are specified by the fail-closed
+[paired-checkpoint protocol](PARSIMONIA_CHECKPOINT_PROTOCOL.md) and
+`parsimonia_checkpoint_campaign.json`. It separates seed 1337 discovery from
+an untouched seed, tracks all reservations under a central $10 campaign cap,
+and proves that each planned Pod has a $0.92 worst-case envelope. The current
+registration cannot launch: the validation-free checkpoint runner, immutable
+image digest, provider offer, watchdog, and authorization are deliberately
+absent.
