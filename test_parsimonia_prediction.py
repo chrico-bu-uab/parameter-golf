@@ -81,6 +81,32 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(result["geometry"], [0.09999999999999998, 0.5, 0.9])
         self.assertEqual(result["spearman_rho"], 1.0)
 
+    def test_nine_element_circular_shift_floors_at_one_ninth_and_is_not_confirmatory(self) -> None:
+        # A perfect nine-element prediction: geometry and outcome are the same
+        # strictly-increasing vector, so the observed rho is 1.0 and beats every
+        # non-identity cyclic rotation. The circular-shift null therefore returns
+        # its minimum attainable p, 1/len(x) = 1/9.
+        increasing = [float(value) for value in range(9)]
+        result = evaluate_prediction(
+            increasing,
+            increasing,
+            [f"block_{index:02d}" for index in range(9)],
+            feature=PRIMARY_FEATURE,
+            expected_direction=EXPECTED_DIRECTION,
+            permutations=20,
+            seed=4,
+        )
+        null = result["circular_shift_null"]
+        self.assertEqual(result["spearman_rho"], 1.0)
+        self.assertEqual(null["p_one_sided_plus_one"], 1.0 / 9.0)
+        self.assertEqual(null["min_attainable_p_one_sided_plus_one"], 1.0 / 9.0)
+        self.assertFalse(null["confirmatory"])
+        self.assertEqual(null["role"], "screening_and_falsification_only")
+        # 1/9 ~= 0.1111 exceeds both conventional alphas, so even a perfect
+        # nine-element, single-checkpoint correlation cannot be confirmatory.
+        self.assertGreater(1.0 / 9.0, 0.10)
+        self.assertGreater(1.0 / 9.0, 0.05)
+
     def test_constant_feature_and_provenance_mismatch_fail_closed(self) -> None:
         with self.assertRaises(ValueError):
             evaluate_prediction(

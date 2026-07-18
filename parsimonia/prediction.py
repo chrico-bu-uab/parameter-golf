@@ -85,7 +85,12 @@ def evaluate_prediction(
         "circular_shift_null": {
             "rhos": circular.tolist(),
             "p_one_sided_plus_one": circular_p,
+            # The denominator is len(circular) + 1 == len(x), and the numerator
+            # is count + 1 with count >= 0, so the smallest reachable p is 1/len(x).
+            "min_attainable_p_one_sided_plus_one": 1.0 / len(x),
             "preserves_serial_structure": True,
+            "confirmatory": False,
+            "role": "screening_and_falsification_only",
         },
         "unrestricted_permutation_sanity_only": {
             "permutations": permutations,

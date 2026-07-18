@@ -42,8 +42,13 @@ The offline path is:
 5. `scripts/predict_layer_value.py` joins matching atlas and ablation artifacts.
    Its sole primary feature is frozen as `1 - adjacent neighbor retention`; it
    cannot search dimension, CKA, or other curves for the nicest result. The
-   circular-shift null preserves layer order well enough to prevent a
-   nine-layer, one-checkpoint correlation from masquerading as significance.
+   circular-shift null is screening/falsification only and is never confirmatory:
+   its minimum attainable empirical p-value is `1 / len(x)`, which for the
+   nine-layer model is `1/9 ≈ 0.1111` and exceeds both α = 0.10 and α = 0.05, so
+   a single nine-element, one-checkpoint correlation cannot reach conventional
+   significance by construction. The structured result exposes this floor and
+   stamps the null `confirmatory: False`; a separate confirmatory estimand whose
+   minimum p is below α is still required before any prediction can be claimed.
 
 Every layer and arm uses the same ordered `[context, position]` rows.  Atlas
 measurements propose hypotheses; they never decide model graduation. Held-out
