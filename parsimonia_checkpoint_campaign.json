@@ -14,9 +14,9 @@
   },
   "science_registration": {
     "required_branch": "research/parsimonia",
-    "repository_ref": "c93876401f6854f46e638e59b7617b16ed80d99c",
+    "repository_ref": "1f29b5cd1aafaadcfbe401aaefac9230133b26db",
     "train_source_path": "train_gpt.py",
-    "train_source_sha256": "8ed7fda5d0e9e1de72aadda9a2379f20b96e01d78ba32283eac0532839bfc48f",
+    "train_source_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
     "data_manifest_path": "data/manifest.json",
     "data_manifest_sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6",
     "tokenizer": {
