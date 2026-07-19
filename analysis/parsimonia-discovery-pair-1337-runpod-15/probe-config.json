@@ -1,0 +1,15 @@
+{
+  "context_length": 1024,
+  "manifest_output": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/probe_manifest.json",
+  "minimum_position": 64,
+  "n_contexts": 64,
+  "positions_output": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/probe_positions.npy",
+  "positions_per_context": 8,
+  "schema_name": "parsimonia.training_probe",
+  "schema_version": 2,
+  "seed": 1337,
+  "source_shard": "/Users/temp/parameter-golf/data/datasets/fineweb10B_sp1024/fineweb_train_000000.bin",
+  "source_shard_sha256": "afadf92015bbb3d5f2f51173132a191a2e4567ff33a67cc0ea4b00aed5c9bbcf",
+  "source_split_role": "training",
+  "tokens_output": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/probe_tokens.npy"
+}

@@ -1,0 +1,12 @@
+{
+  "cophy_git_ref": "df8a534752fe795d0b36b3ca81667750145480aa",
+  "cophy_path": "/Users/temp/PycharmProjects/CoPhy",
+  "k": 10,
+  "n_null": 1000,
+  "output_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/atlas-analysis-acn.json",
+  "require_cophy_clean": false,
+  "schema_version": 1,
+  "seed": 1337,
+  "trace_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/atlas-acn.npz",
+  "trace_sha256": "e352fc55dc6263d213b9868fa29706d740f197be0489dedfd60c8a3b0782c569"
+}

@@ -1,0 +1,13 @@
+{
+  "ablation_result_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/ablation-acn.json",
+  "ablation_result_sha256": "f29187f32b6c43b980d79f47b739d36f43ab31a04a510d6d618c9281886e81fa",
+  "atlas_result_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/atlas-analysis-acn.json",
+  "atlas_result_sha256": "55ba2fd55087655f3e08b7b765790b751d0772734df8b61d394bbb978a4c7bea",
+  "expected_direction": "positive",
+  "feature": "neighbor_rearrangement",
+  "output_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/prediction-acn.json",
+  "permutations": 8,
+  "schema_name": "parsimonia.geometry_prediction_config",
+  "schema_version": 1,
+  "seed": 1337
+}
