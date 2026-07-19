@@ -141,7 +141,7 @@ def evaluate(config_path: Path) -> dict:
                 y = raw[1:].reshape(-1, seq_len)
                 batch_loss = model(x, y).detach()
                 n = float(y.numel())
-                loss_sum += batch_loss.to("cpu", torch.float64) * n
+                loss_sum += batch_loss.detach().cpu().to(torch.float64) * n
                 token_count += n
                 prev_ids = x.reshape(-1)
                 tgt_ids = y.reshape(-1)
@@ -149,7 +149,7 @@ def evaluate(config_path: Path) -> dict:
                 token_bytes += (
                     lut_space[tgt_ids] & ~lut_boundary[prev_ids]
                 ).to(dtype=torch.int32)
-                byte_count += token_bytes.to("cpu", torch.float64).sum()
+                byte_count += token_bytes.sum().cpu().to(torch.float64)
 
         loss = float((loss_sum / token_count).item())
         bpb = float((loss / math.log(2.0)) * (token_count.item() / byte_count.item()))
