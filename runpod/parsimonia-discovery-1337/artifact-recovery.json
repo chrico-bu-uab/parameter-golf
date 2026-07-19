@@ -3,7 +3,7 @@
   "remote_paths": [
     "/workspace/job/results"
   ],
-  "local_destination": "parameter-golf/parsimonia-discovery-pair-1337-runpod-14",
+  "local_destination": "parameter-golf/parsimonia-discovery-pair-1337-runpod-15",
   "command_argv": [
     "fetch-artifacts",
     "{pod_id}"

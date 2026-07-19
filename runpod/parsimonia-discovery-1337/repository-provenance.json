@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "required_branch": "research/parsimonia",
-  "repository_ref": "1f29b5cd1aafaadcfbe401aaefac9230133b26db",
+  "repository_ref": "a819b13b74f91284bb2f7e058479bde7b9b43f03",
   "train_source_path": "train_gpt.py",
   "train_source_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
   "git_blob_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f"

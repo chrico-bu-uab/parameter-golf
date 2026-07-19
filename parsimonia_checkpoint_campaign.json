@@ -14,7 +14,7 @@
   },
   "science_registration": {
     "required_branch": "research/parsimonia",
-    "repository_ref": "1f29b5cd1aafaadcfbe401aaefac9230133b26db",
+    "repository_ref": "a819b13b74f91284bb2f7e058479bde7b9b43f03",
     "train_source_path": "train_gpt.py",
     "train_source_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
     "data_manifest_path": "data/manifest.json",
@@ -102,7 +102,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "81efd086a04091c96df06fa913646b041517495eddd2e0b228ad6ad058afc27f",
+      "sha256": "0a58a0410aa2b48f6a8ffcb18d48ae55eb99870db6e6fa80d7878c4f803b9e24",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
