@@ -121,7 +121,7 @@ def install_offline_dependencies() -> None:
         capture_output=True,
         check=False,
         text=True,
-        timeout=180,
+        timeout=600,
     )
     if result.returncode != 0:
         detail = (result.stderr.strip() or result.stdout.strip())[-4096:]
