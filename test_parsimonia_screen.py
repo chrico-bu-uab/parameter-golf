@@ -146,6 +146,8 @@ class ScreenArmTests(unittest.TestCase):
                 "model": spec,
                 "train_seq_len": 64,
                 "eval_batch_seqs": 2,
+                "eval_device": "cpu",
+                "eval_token_limit": 512,
                 "arms": {
                     mode: {
                         "checkpoint_path": str(path),

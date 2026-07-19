@@ -52,6 +52,16 @@ replacement (20260725, 20260726) is amended in before it runs.
 - The evaluator runs exactly once per recovered arm checkpoint, after strict
   artifact verification, for all arms of both seeds together.
 
+**Pre-observation amendment (2026-07-19, before any holdout number was
+observed — no evaluator result file existed at the amendment commit):** the
+original "CPU full-shard" evaluation is computationally infeasible locally
+(100M tokens × 8 arms). Amended to a pre-named fixed prefix of the sealed
+shard — the first **16,777,216 tokens (2^24)** — evaluated on a single device
+(`mps` preferred, `cpu` fallback), identical device, prefix, batch size, and
+arithmetic for all eight arms. The comparison is within-evaluation, so device
+choice cannot favor any arm. Evaluator config carries `eval_device` and
+`eval_token_limit` explicitly; the result records both.
+
 ## Pre-named survivor rule (screening only, no p-values)
 
 Let `BPB(arm, seed)` be the sealed-holdout bits per byte.

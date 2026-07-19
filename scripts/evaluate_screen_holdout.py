@@ -40,6 +40,8 @@ _CONFIG_KEYS = {
     "model",
     "train_seq_len",
     "eval_batch_seqs",
+    "eval_device",
+    "eval_token_limit",
     "arms",
     "output_path",
 }
@@ -84,9 +86,14 @@ def evaluate(config_path: Path) -> dict:
     if seq_len <= 0 or batch_seqs <= 0:
         raise ValueError("train_seq_len and eval_batch_seqs must be positive")
 
-    device = torch.device("cpu")
+    if config["eval_device"] not in ("cpu", "mps"):
+        raise ValueError("eval_device must be cpu or mps")
+    device = torch.device(config["eval_device"])
+    token_limit = int(config["eval_token_limit"])
+    if token_limit <= 0:
+        raise ValueError("eval_token_limit must be positive")
     tokens = training.load_data_shard(shard)
-    usable = ((tokens.numel() - 1) // seq_len) * seq_len
+    usable = ((min(tokens.numel(), token_limit + 1) - 1) // seq_len) * seq_len
     if usable <= 0:
         raise ValueError("holdout shard is too short")
     tokens = tokens[: usable + 1]
@@ -112,32 +119,37 @@ def evaluate(config_path: Path) -> dict:
             **config["model"],
             acn_output=arm["readout_mode"] == "acn",
             readout_mode=arm["readout_mode"],
-        ).to(device)
+        )
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         model.load_state_dict(state, strict=True)
-        model = model.float().eval()
+        model = model.float().eval().to(device)
 
         loss_sum = torch.zeros((), dtype=torch.float64)
         token_count = torch.zeros((), dtype=torch.float64)
         byte_count = torch.zeros((), dtype=torch.float64)
+        lut_base = base_bytes.to(device)
+        lut_space = has_leading_space.to(device)
+        lut_boundary = is_boundary.to(device)
         total_seqs = (tokens.numel() - 1) // seq_len
         with torch.inference_mode():
             for start in range(0, total_seqs, batch_seqs):
                 stop = min(start + batch_seqs, total_seqs)
-                raw = tokens[start * seq_len : stop * seq_len + 1].to(dtype=torch.int64)
+                raw = tokens[start * seq_len : stop * seq_len + 1].to(
+                    device=device, dtype=torch.int64
+                )
                 x = raw[:-1].reshape(-1, seq_len)
                 y = raw[1:].reshape(-1, seq_len)
                 batch_loss = model(x, y).detach()
                 n = float(y.numel())
-                loss_sum += batch_loss.to(torch.float64) * n
+                loss_sum += batch_loss.to("cpu", torch.float64) * n
                 token_count += n
                 prev_ids = x.reshape(-1)
                 tgt_ids = y.reshape(-1)
-                token_bytes = base_bytes[tgt_ids].to(dtype=torch.int16)
+                token_bytes = lut_base[tgt_ids].to(dtype=torch.int32)
                 token_bytes += (
-                    has_leading_space[tgt_ids] & ~is_boundary[prev_ids]
-                ).to(dtype=torch.int16)
-                byte_count += token_bytes.to(torch.float64).sum()
+                    lut_space[tgt_ids] & ~lut_boundary[prev_ids]
+                ).to(dtype=torch.int32)
+                byte_count += token_bytes.to("cpu", torch.float64).sum()
 
         loss = float((loss_sum / token_count).item())
         bpb = float((loss / math.log(2.0)) * (token_count.item() / byte_count.item()))
@@ -155,6 +167,8 @@ def evaluate(config_path: Path) -> dict:
         "schema_version": 1,
         "seed": config["seed"],
         "holdout_shard_sha256": config["holdout_shard_sha256"],
+        "eval_device": config["eval_device"],
+        "eval_token_limit": token_limit,
         "train_seq_len": seq_len,
         "arms": results,
     }
