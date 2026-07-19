@@ -82,6 +82,7 @@ def main() -> int:
 
     packet_path = JOB_DIR / "launch-packet.json"
     packet = json.loads(packet_path.read_text())
+    packet["campaign_id"] = "runpod-confirmatory-2026-07-19"
     packet["attempt_id"] = attempt_id
     packet["science_job_id"] = job_id
     packet["command"]["sha256"] = sha(run_sh_path)
