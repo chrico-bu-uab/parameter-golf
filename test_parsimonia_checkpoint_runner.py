@@ -173,7 +173,7 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
                 "repository_provenance_sha256": sha256_file(PROVENANCE),
                 "job_id": "parsimonia-discovery-pair-1337",
                 "output_directory": str(output),
-                "device": "cuda",
+                "device": "cuda:0",
                 "dtype": "bfloat16",
                 "compile_model": True,
             }

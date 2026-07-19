@@ -160,8 +160,8 @@ def load_run_config(path: Path, *, require_empty_output: bool) -> tuple[dict, di
         raise ValueError(f"schema_name must equal {CONFIG_SCHEMA_NAME!r}")
     if config["schema_version"] != CONFIG_SCHEMA_VERSION:
         raise ValueError(f"schema_version must equal {CONFIG_SCHEMA_VERSION}")
-    if config["device"] != "cuda":
-        raise ValueError("production checkpoint runs require device='cuda'")
+    if config["device"] != "cuda:0":
+        raise ValueError("production checkpoint runs require device='cuda:0'")
     if config["dtype"] != "bfloat16":
         raise ValueError("production checkpoint runs require dtype='bfloat16'")
     if config["compile_model"] is not True:

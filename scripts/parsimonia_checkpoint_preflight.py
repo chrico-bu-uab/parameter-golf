@@ -523,7 +523,7 @@ def validate_campaign(
     provider_expected = {
         "provider": "RunPod",
         "product": "GPU Cloud Pod",
-        "api_surface": "RunPod Pods REST API plus pinned runpodctl watchdog",
+        "api_surface": "RunPod GraphQL API plus direct SSH and controller watchdog",
         "cloud_type": "COMMUNITY",
         "rental_type": "ON_DEMAND_NON_INTERRUPTIBLE",
         "gpu_type_id": "NVIDIA GeForce RTX 3090",
@@ -531,8 +531,8 @@ def validate_campaign(
         "minimum_vram_gb": 24,
         "maximum_returned_cost_per_hour_usd": "0.30",
         "public_reference_rate_usd_per_hour_on_2026_07_18": "0.22",
-        "image_tag": "runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404",
-        "allowed_cuda_versions": ["12.8"],
+        "image_tag": "runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04",
+        "allowed_cuda_versions": ["11.8"],
         "container_disk_gb": 20,
         "pod_volume_gb": 0,
         "network_volume_id": None,
@@ -726,17 +726,15 @@ def audit_local_readiness(campaign_path: Path, *, root: Path) -> dict:
     runpod_key_present = bool(os.environ.get("RUNPOD_API_KEY"))
     tools = {
         name: shutil.which(name) is not None
-        for name in ("curl", "docker", "runpodctl", "rsync", "scp", "ssh")
+        for name in ("curl", "docker", "tar", "scp", "ssh")
     }
     ssh_dir = Path.home() / ".ssh"
     public_key_count = len(list(ssh_dir.glob("*.pub"))) if ssh_dir.is_dir() else 0
     blockers = []
     if not runpod_key_present:
         blockers.append("RUNPOD_API_KEY is absent or empty")
-    if not tools["runpodctl"]:
-        blockers.append("runpodctl is not installed")
-    if not tools["rsync"] or not tools["ssh"]:
-        blockers.append("SSH/rsync artifact transfer tooling is incomplete")
+    if not tools["tar"] or not tools["ssh"]:
+        blockers.append("SSH/tar artifact transfer tooling is incomplete")
     if public_key_count == 0:
         blockers.append("no SSH public key was found")
     if not validation["checkpoint_runner_ready"]:
@@ -753,7 +751,7 @@ def audit_local_readiness(campaign_path: Path, *, root: Path) -> dict:
         "credential_material_present_unverified": runpod_key_present,
         "tools": tools,
         "ssh_public_key_count": public_key_count,
-        "rest_api_materially_possible_but_unverified": runpod_key_present and tools["curl"],
+        "graphql_api_materially_possible_but_unverified": runpod_key_present and tools["curl"],
         "launch_ready": False,
         "blockers": blockers,
     }

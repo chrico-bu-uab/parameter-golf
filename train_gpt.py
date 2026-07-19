@@ -442,7 +442,10 @@ def load_data_shard(file: Path) -> Tensor:
     tokens_np = np.fromfile(file, dtype="<u2", count=num_tokens, offset=header_bytes)
     if tokens_np.size != num_tokens:
         raise ValueError(f"Short read for {file}")
-    return torch.from_numpy(tokens_np.astype(np.uint16, copy=False))
+    # PyTorch 2.1 cannot construct tensors from NumPy uint16 arrays. The
+    # training stream converts token ids to int64 before model input, so int32
+    # preserves every on-disk uint16 id while keeping the proven image usable.
+    return torch.from_numpy(tokens_np.astype(np.int32, copy=False))
 
 
 class TokenStream:
@@ -499,13 +502,20 @@ class DistributedTokenLoader:
 # TRANSFORMER MODULES
 # -----------------------------
 
+def rms_norm(x: Tensor, eps: float | None = None) -> Tensor:
+    """Functional RMS normalization compatible with the proven PyTorch 2.1 image."""
+
+    resolved_eps = torch.finfo(x.dtype).eps if eps is None else eps
+    return x * torch.rsqrt(x.square().mean(dim=-1, keepdim=True) + resolved_eps)
+
+
 class RMSNorm(nn.Module):
     def __init__(self, eps: float | None = None):
         super().__init__()
         self.eps = eps
 
     def forward(self, x: Tensor) -> Tensor:
-        return F.rms_norm(x, (x.size(-1),), eps=self.eps)
+        return rms_norm(x, eps=self.eps)
 
 
 class CastedLinear(nn.Linear):
@@ -587,19 +597,22 @@ class CausalSelfAttention(nn.Module):
         q = self.c_q(x).reshape(bsz, seqlen, self.num_heads, self.head_dim).transpose(1, 2)
         k = self.c_k(x).reshape(bsz, seqlen, self.num_kv_heads, self.head_dim).transpose(1, 2)
         v = self.c_v(x).reshape(bsz, seqlen, self.num_kv_heads, self.head_dim).transpose(1, 2)
-        q = F.rms_norm(q, (q.size(-1),))
-        k = F.rms_norm(k, (k.size(-1),))
+        q = rms_norm(q)
+        k = rms_norm(k)
         cos, sin = self.rotary(seqlen, x.device, q.dtype)
         q = apply_rotary_emb(q, cos, sin)
         k = apply_rotary_emb(k, cos, sin)
         q = q * self.q_gain.to(dtype=q.dtype)[None, :, None, None]
+        if self.num_kv_heads != self.num_heads:
+            repeats = self.num_heads // self.num_kv_heads
+            k = k.repeat_interleave(repeats, dim=1)
+            v = v.repeat_interleave(repeats, dim=1)
         y = F.scaled_dot_product_attention(
             q,
             k,
             v,
             attn_mask=None,
             is_causal=True,
-            enable_gqa=(self.num_kv_heads != self.num_heads),
         )
         y = y.transpose(1, 2).contiguous().reshape(bsz, seqlen, dim)
         return self.proj(y)
@@ -713,7 +726,7 @@ class GPT(nn.Module):
         on the training hot path.
         """
         x = self.tok_emb(input_ids)
-        x = F.rms_norm(x, (x.size(-1),))
+        x = rms_norm(x)
         x0 = x
         skips: list[Tensor] = []
         hidden_states: list[Tensor] = []
@@ -758,7 +771,7 @@ class GPT(nn.Module):
             raise TypeError("keep_mask must have boolean dtype")
 
         x = self.tok_emb(input_ids)
-        x = F.rms_norm(x, (x.size(-1),))
+        x = rms_norm(x)
         x0 = x
         skips: list[Tensor] = []
         hidden_states: list[Tensor] = []

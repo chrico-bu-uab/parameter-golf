@@ -18,12 +18,12 @@ RUN_CONFIG = REMOTE_ROOT / "runpod/parsimonia-discovery-1337/run-config.json"
 RUNNER = REMOTE_ROOT / "scripts/train_parsimonia_checkpoints.py"
 WHEEL_ROOT = REMOTE_ROOT / "runpod/parsimonia-discovery-1337/wheels"
 OFFLINE_WHEELS = (
-    WHEEL_ROOT / "numpy-2.4.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
-    WHEEL_ROOT / "sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    WHEEL_ROOT / "numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    WHEEL_ROOT / "sentencepiece-0.2.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
 )
 EXPECTED_GPU = "NVIDIA GeForce RTX 3090"
-EXPECTED_TORCH_VERSION = "2.9.1"
-EXPECTED_TORCH_CUDA = "12.8"
+EXPECTED_TORCH_VERSION = "2.1.0"
+EXPECTED_TORCH_CUDA = "11.8"
 MINIMUM_VRAM_BYTES = 23 * 1024**3
 MINIMUM_FREE_DISK_BYTES = 8 * 1024**3
 
@@ -115,7 +115,6 @@ def install_offline_dependencies() -> None:
             "--no-deps",
             "--disable-pip-version-check",
             "--no-cache-dir",
-            "--break-system-packages",
             "--force-reinstall",
             *(str(path) for path in OFFLINE_WHEELS),
         ],
@@ -143,7 +142,7 @@ def main() -> int:
     import numpy
     import sentencepiece
 
-    if numpy.__version__ != "2.4.3" or sentencepiece.__version__ != "0.2.1":
+    if numpy.__version__ != "1.26.4" or sentencepiece.__version__ != "0.2.1":
         raise RuntimeError("offline dependency version mismatch")
 
     result = subprocess.run(
