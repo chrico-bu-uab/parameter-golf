@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +37,26 @@ def _validate_modified(campaign: dict) -> dict:
 
 
 class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
+    def test_remote_bootstrap_embedded_hashes_match_payload(self) -> None:
+        run_sh = (
+            ROOT / "runpod/parsimonia-discovery-1337/run.sh"
+        ).read_text(encoding="utf-8")
+        embedded = {
+            variable: digest
+            for digest, variable in re.findall(
+                r"'([0-9a-f]{64})' \"\$(ENTRY|MANIFEST)\"", run_sh
+            )
+        }
+        self.assertEqual(set(embedded), {"ENTRY", "MANIFEST"})
+        paths = {
+            "ENTRY": ROOT / "runpod/parsimonia-discovery-1337/remote_entrypoint.py",
+            "MANIFEST": ROOT / "runpod/parsimonia-discovery-1337/remote-input-manifest.json",
+        }
+        for variable, path in paths.items():
+            self.assertEqual(
+                embedded[variable], hashlib.sha256(path.read_bytes()).hexdigest()
+            )
+
     def test_registered_campaign_is_valid_and_never_launches(self) -> None:
         result = validate_campaign(CAMPAIGN, root=ROOT)
         self.assertEqual(result["science_binding"], "valid")
