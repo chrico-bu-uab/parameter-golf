@@ -577,7 +577,7 @@ def validate_campaign(
         "mode": "dry_run_only",
         "attempts_per_job": 1,
         "retries": 0,
-        "concurrency": 1,
+        "concurrency": 2,
         "provider_terminate_after": "3h15m",
         "maximum_billable_seconds_per_job": 11700,
         "artifact_transfer": "scp_or_rsync_to_local_before_delete",
