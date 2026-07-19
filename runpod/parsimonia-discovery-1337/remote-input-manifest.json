@@ -12,7 +12,9 @@
     {"path": "data/tokenizers/fineweb_1024_bpe.model", "sha256": "4f5e8adb109c66b4886963bc75a7befd73bda36d27fd7102df8e9e66503b0e2a", "bytes": 254483},
     {"path": "data/datasets/fineweb10B_sp1024/fineweb_train_000000.bin", "sha256": "afadf92015bbb3d5f2f51173132a191a2e4567ff33a67cc0ea4b00aed5c9bbcf", "bytes": 200001024},
     {"path": "data/datasets/fineweb10B_sp1024/fineweb_train_000001.bin", "sha256": "96df2f72aa591d738ee39f4f3a8cdebc18f56879570b12e3a48a45b31edb5fe3", "bytes": 200001024},
+    {"path": "runpod/parsimonia-discovery-1337/wheels/numpy-2.4.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "e7dd01a46700b1967487141a66ac1a3cf0dd8ebf1f08db37d46389401512ca97", "bytes": 16621358},
+    {"path": "runpod/parsimonia-discovery-1337/wheels/sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "0cdfecef430d985f1c2bcbfff3defd1d95dae876fbd0173376012d2d7d24044b", "bytes": 1387881},
     {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "28dce6e3c2526b5aa98acd34d1af4267651e6fbfcb6271c1752be33bc4cc3842", "bytes": 403},
-    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "5de211a5d30573ec4a0485049b0ca14ffa69d09813c4255a6cec7979a809119f", "bytes": 4377}
+    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "8bdfe307979c1bdc9eb92101230b0d8f7ea3b4e3715cc70f95ca8b82cdf9473c", "bytes": 5941}
   ]
 }

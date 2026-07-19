@@ -16,7 +16,14 @@ REMOTE_ROOT = Path("/workspace/job")
 MANIFEST = REMOTE_ROOT / "runpod/parsimonia-discovery-1337/remote-input-manifest.json"
 RUN_CONFIG = REMOTE_ROOT / "runpod/parsimonia-discovery-1337/run-config.json"
 RUNNER = REMOTE_ROOT / "scripts/train_parsimonia_checkpoints.py"
+WHEEL_ROOT = REMOTE_ROOT / "runpod/parsimonia-discovery-1337/wheels"
+OFFLINE_WHEELS = (
+    WHEEL_ROOT / "numpy-2.4.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    WHEEL_ROOT / "sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+)
 EXPECTED_GPU = "NVIDIA GeForce RTX 3090"
+EXPECTED_TORCH_VERSION = "2.9.1"
+EXPECTED_TORCH_CUDA = "12.8"
 MINIMUM_VRAM_BYTES = 23 * 1024**3
 MINIMUM_FREE_DISK_BYTES = 8 * 1024**3
 
@@ -66,6 +73,10 @@ def load_manifest() -> list[dict]:
 def verify_gpu() -> None:
     import torch
 
+    if torch.__version__.split("+", 1)[0] != EXPECTED_TORCH_VERSION:
+        raise RuntimeError("immutable image has an unexpected PyTorch version")
+    if torch.version.cuda != EXPECTED_TORCH_CUDA:
+        raise RuntimeError("immutable image has an unexpected PyTorch CUDA build")
     if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
         raise RuntimeError("exactly one CUDA GPU is required")
     name = torch.cuda.get_device_name(0)
@@ -93,13 +104,42 @@ def verify_gpu() -> None:
         raise RuntimeError("nvidia-smi VRAM identity mismatch")
 
 
+def install_offline_dependencies() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--no-deps",
+            "--disable-pip-version-check",
+            "--no-cache-dir",
+            "--force-reinstall",
+            *(str(path) for path in OFFLINE_WHEELS),
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=180,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"offline dependency installation failed with status {result.returncode}")
+
+
 def main() -> int:
     load_manifest()
     if shutil.disk_usage(REMOTE_ROOT).free < MINIMUM_FREE_DISK_BYTES:
         raise RuntimeError("container disk lacks the registered 8 GiB free-space reserve")
+    install_offline_dependencies()
+    if shutil.disk_usage(REMOTE_ROOT).free < MINIMUM_FREE_DISK_BYTES:
+        raise RuntimeError("offline dependencies consumed the registered free-space reserve")
     verify_gpu()
-    import numpy  # noqa: F401
-    import sentencepiece  # noqa: F401
+    import numpy
+    import sentencepiece
+
+    if numpy.__version__ != "2.4.3" or sentencepiece.__version__ != "0.2.1":
+        raise RuntimeError("offline dependency version mismatch")
 
     result = subprocess.run(
         [sys.executable, str(RUNNER), "pair", "--config", str(RUN_CONFIG)],
