@@ -111,6 +111,17 @@ ARM_FILE_NAMES = {
 }
 ARM_LOG_NAMES = {"baseline": "baseline.log", "acn": "acn.log"}
 FULL_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+DETERMINISTIC_CUBLAS_WORKSPACE = ":4096:8"
+
+
+def enforce_registered_determinism() -> None:
+    existing = os.environ.get("CUBLAS_WORKSPACE_CONFIG")
+    if existing not in {None, DETERMINISTIC_CUBLAS_WORKSPACE}:
+        raise ValueError("CUBLAS_WORKSPACE_CONFIG conflicts with the registered deterministic setting")
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = DETERMINISTIC_CUBLAS_WORKSPACE
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
 
 
 def _atomic_json(path: Path, value: dict) -> None:
@@ -782,6 +793,7 @@ def run_pair(config_path: Path) -> dict:
 
 
 def main() -> int:
+    enforce_registered_determinism()
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     pair_parser = subparsers.add_parser("pair")

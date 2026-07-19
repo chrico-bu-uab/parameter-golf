@@ -102,7 +102,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "c4e3cc1158a6d9bc539b544c125f702fb16963fa3484fcb3966bbb567dcc4a83",
+      "sha256": "465852c6ce8934326721f7193e45d441c10b4b0de6f40f694ebc3f467948fb2c",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
