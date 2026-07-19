@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "campaign_id": "runpod-microcampaign-2026-07-18",
-  "job_id": "parsimonia-discovery-pair-1337-runpod-01",
+  "job_id": "parsimonia-discovery-pair-1337",
   "provider_offer_id": "COMMUNITY:NVIDIA GeForce RTX 3090",
   "gpu_type": "NVIDIA GeForce RTX 3090",
   "gpu_count": 1,
