@@ -1,0 +1,11 @@
+{
+  "schema_name": "parsimonia.paired_checkpoint_run",
+  "schema_version": 1,
+  "campaign_path": "/workspace/job/parsimonia_checkpoint_campaign.json",
+  "campaign_sha256": "0635b30323a0e2905ff749fccaaf5d232734bca2360af6b0477abd2f84d868cd",
+  "job_id": "parsimonia-discovery-pair-1337",
+  "output_directory": "/workspace/job/results",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "compile_model": true
+}

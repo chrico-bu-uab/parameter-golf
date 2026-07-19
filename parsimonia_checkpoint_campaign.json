@@ -137,11 +137,11 @@
     "api_surface": "RunPod Pods REST API plus pinned runpodctl watchdog",
     "cloud_type": "COMMUNITY",
     "rental_type": "ON_DEMAND_NON_INTERRUPTIBLE",
-    "gpu_type_id": "NVIDIA RTX A5000",
+    "gpu_type_id": "NVIDIA GeForce RTX 3090",
     "gpu_count": 1,
     "minimum_vram_gb": 24,
     "maximum_returned_cost_per_hour_usd": "0.30",
-    "public_reference_rate_usd_per_hour_on_2026_07_18": "0.27",
+    "public_reference_rate_usd_per_hour_on_2026_07_18": "0.22",
     "image_tag": "runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404",
     "image_digest_sha256": null,
     "allowed_cuda_versions": [
@@ -159,16 +159,16 @@
     "automatic_restart": false,
     "retries": 0,
     "offer_binding": {
-      "quote_query": "gpuTypes(id=NVIDIA RTX A5000), lowestPrice(gpuCount=1, secureCloud=false), uninterruptablePrice",
+      "quote_query": "gpuTypes(id=NVIDIA GeForce RTX 3090), lowestPrice(gpuCount=1, secureCloud=false), uninterruptablePrice",
       "provider_offer_id": null,
       "data_center_id": null,
       "machine_id": null,
       "quoted_cost_per_hour_usd": null
     },
     "acceptance_requirements": [
-      "the pre-create quote must report one available Community Cloud RTX A5000 at or below 0.30 USD per hour",
+      "the pre-create quote must report one available Community Cloud RTX 3090 at or below 0.30 USD per hour",
       "the create response costPerHr and adjustedCostPerHr must each be at or below 0.30 USD per hour",
-      "the created Pod must report exactly one NVIDIA RTX A5000 with at least 24 GB VRAM",
+      "the created Pod must report exactly one NVIDIA GeForce RTX 3090 with at least 24 GB VRAM",
       "the running image reference and digest must match the authorized immutable image",
       "no Pod or network volume may be attached and no automatic restart or retry may be enabled",
       "any post-create mismatch triggers immediate deletion and its measured charge is recorded against the campaign cap"
@@ -179,8 +179,8 @@
     "attempts_per_job": 1,
     "retries": 0,
     "concurrency": 1,
-    "provider_terminate_after": "3h",
-    "maximum_billable_seconds_per_job": 10800,
+    "provider_terminate_after": "3h15m",
+    "maximum_billable_seconds_per_job": 11700,
     "ready_deadline_seconds": 600,
     "input_staging_deadline_seconds": 1200,
     "maximum_seconds_per_arm": 3600,
@@ -217,7 +217,7 @@
       "the host retrieves the allowlisted artifacts before 9600 seconds",
       "the host verifies hashes and requests Pod deletion no later than 9900 seconds",
       "the host verifies TERMINATED state no later than 10200 seconds",
-      "provider-side terminate-after at 10800 seconds is the final fail-safe and may destroy unretrieved artifacts"
+      "provider-side terminate-after at 11700 seconds is the final fail-safe and may destroy unretrieved artifacts"
     ],
     "credentials_allowed_by_this_registration": false,
     "provider_calls_allowed_by_this_registration": false,
@@ -233,10 +233,10 @@
         "acn"
       ],
       "status": "registered_not_run",
-      "maximum_billable_hours": "3.00",
+      "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.92"
+      "worst_case_charge_usd": "0.995"
     },
     {
       "job_id": "parsimonia-untouched-pair-20260718",
@@ -247,10 +247,10 @@
         "acn"
       ],
       "status": "locked_until_discovery_freeze",
-      "maximum_billable_hours": "3.00",
+      "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.92"
+      "worst_case_charge_usd": "0.995"
     }
   ],
   "cost_ledger": {
@@ -261,8 +261,8 @@
       "parsimonia-discovery-pair-1337",
       "parsimonia-untouched-pair-20260718"
     ],
-    "reserved_worst_case_usd": "1.84",
-    "uncommitted_balance_usd": "8.16",
+    "reserved_worst_case_usd": "1.990",
+    "uncommitted_balance_usd": "8.010",
     "maximum_charge_per_job_exclusive_usd": "1.00",
     "charge_formula": "gpu_count * maximum_billable_hours * maximum_rate_usd_per_hour + maximum_ancillary_usd",
     "failed_or_rejected_pod_charges_count_against_cap": true

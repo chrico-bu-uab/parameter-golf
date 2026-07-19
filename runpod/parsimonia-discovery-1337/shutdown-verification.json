@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "watchdog_timeout_seconds": 11700,
+  "verification_timeout_seconds": 300,
+  "verification_poll_seconds": 10,
+  "termination_command_argv": [
+    "terminate-pod",
+    "{pod_id}"
+  ],
+  "verification_command_argv": [
+    "verify-pod-state",
+    "{pod_id}"
+  ],
+  "terminate_on_success": true,
+  "terminate_on_job_failure": true,
+  "terminate_on_recovery_failure": true,
+  "accepted_terminal_states": [
+    "absent",
+    "terminated"
+  ]
+}

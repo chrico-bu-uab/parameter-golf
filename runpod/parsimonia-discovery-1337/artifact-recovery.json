@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "remote_paths": [
+    "/workspace/job/results"
+  ],
+  "local_destination": "parameter-golf/parsimonia-discovery-pair-1337-runpod-01",
+  "command_argv": [
+    "fetch-artifacts",
+    "{pod_id}"
+  ],
+  "attempt_before_termination": true,
+  "termination_contingent_on_recovery": false
+}

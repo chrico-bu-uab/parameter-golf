@@ -257,6 +257,16 @@ def _decimal(value: object, label: str, *, allow_zero: bool = False) -> Decimal:
     return parsed
 
 
+def _money_text(value: Decimal) -> str:
+    """Render exact dollars with at least cents and without rounding."""
+
+    whole, _, fractional = format(value, "f").partition(".")
+    fractional = fractional.rstrip("0")
+    if len(fractional) < 2:
+        fractional += "0" * (2 - len(fractional))
+    return f"{whole}.{fractional}"
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -487,11 +497,11 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
         "api_surface": "RunPod Pods REST API plus pinned runpodctl watchdog",
         "cloud_type": "COMMUNITY",
         "rental_type": "ON_DEMAND_NON_INTERRUPTIBLE",
-        "gpu_type_id": "NVIDIA RTX A5000",
+        "gpu_type_id": "NVIDIA GeForce RTX 3090",
         "gpu_count": 1,
         "minimum_vram_gb": 24,
         "maximum_returned_cost_per_hour_usd": "0.30",
-        "public_reference_rate_usd_per_hour_on_2026_07_18": "0.27",
+        "public_reference_rate_usd_per_hour_on_2026_07_18": "0.22",
         "image_tag": "runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404",
         "allowed_cuda_versions": ["12.8"],
         "container_disk_gb": 20,
@@ -533,8 +543,8 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
         "attempts_per_job": 1,
         "retries": 0,
         "concurrency": 1,
-        "provider_terminate_after": "3h",
-        "maximum_billable_seconds_per_job": 10800,
+        "provider_terminate_after": "3h15m",
+        "maximum_billable_seconds_per_job": 11700,
         "artifact_transfer": "scp_or_rsync_to_local_before_delete",
         "credentials_allowed_by_this_registration": False,
         "provider_calls_allowed_by_this_registration": False,
@@ -667,14 +677,14 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
         "immutable_image_ready": image_ready,
         "provider_offer_ready": offer_ready,
         "per_job_worst_case_usd": {
-            job_id: f"{value:.2f}" for job_id, value in worst_case_by_id.items()
+            job_id: _money_text(value) for job_id, value in worst_case_by_id.items()
         },
         "every_job_strictly_below_one_usd": all(
             value < exclusive_cap for value in worst_case_by_id.values()
         ),
-        "campaign_cap_usd": f"{campaign_cap:.2f}",
-        "reserved_worst_case_usd": f"{reserved:.2f}",
-        "uncommitted_balance_usd": f"{uncommitted:.2f}",
+        "campaign_cap_usd": _money_text(campaign_cap),
+        "reserved_worst_case_usd": _money_text(reserved),
+        "uncommitted_balance_usd": _money_text(uncommitted),
         "authorization": authorization_state,
         "launch_permitted_by_preflight": False,
     }

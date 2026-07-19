@@ -39,12 +39,12 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         result = validate_campaign(CAMPAIGN, root=ROOT)
         self.assertEqual(result["science_binding"], "valid")
         self.assertEqual(result["campaign_cap_usd"], "10.00")
-        self.assertEqual(result["reserved_worst_case_usd"], "1.84")
-        self.assertEqual(result["uncommitted_balance_usd"], "8.16")
+        self.assertEqual(result["reserved_worst_case_usd"], "1.99")
+        self.assertEqual(result["uncommitted_balance_usd"], "8.01")
         self.assertTrue(result["every_job_strictly_below_one_usd"])
         self.assertEqual(
             set(result["per_job_worst_case_usd"].values()),
-            {"0.92"},
+            {"0.995"},
         )
         self.assertTrue(result["checkpoint_runner_ready"])
         self.assertFalse(result["immutable_image_ready"])

@@ -127,7 +127,9 @@ The next evidence inputs are specified by the fail-closed
 [paired-checkpoint protocol](PARSIMONIA_CHECKPOINT_PROTOCOL.md) and
 `parsimonia_checkpoint_campaign.json`. It separates seed 1337 discovery from
 an untouched seed, tracks all reservations under a central $10 campaign cap,
-and proves that each planned Pod has a $0.92 worst-case envelope. The
+and proves that each planned Pod has an exact $0.995 worst-case envelope after
+reserving a recovery-safe 195-minute hard deadline. The
 validation-free checkpoint runner is implemented and hash-bound, but the
-current registration still cannot launch: the immutable image digest, provider
-offer, watchdog, and authorization are deliberately absent.
+science registration still cannot launch on its own. Orchestration separately
+binds the immutable image, live provider offer, watchdog, payload, recovery,
+and owner authorization for seed 1337 only; the untouched seed stays locked.
