@@ -16,6 +16,7 @@ from pathlib import Path
 JOB_DIR = Path(__file__).resolve().parent
 ROOT = JOB_DIR.parents[1]
 CONFIRMATORY_SEEDS = {20260718, 20260719, 20260720, 20260721, 20260722}
+SCREEN_SEEDS = {20260723, 20260724, 20260725, 20260726}
 
 
 def sha(path: Path) -> str:
@@ -29,9 +30,12 @@ def sha(path: Path) -> str:
 def main() -> int:
     seed = int(sys.argv[1])
     attempt_id = sys.argv[2]
-    if seed not in CONFIRMATORY_SEEDS:
-        raise SystemExit("seed is not a frozen confirmatory or reserve seed")
-    job_id = f"parsimonia-untouched-pair-{seed}"
+    if seed in CONFIRMATORY_SEEDS:
+        job_id = f"parsimonia-untouched-pair-{seed}"
+    elif seed in SCREEN_SEEDS:
+        job_id = f"parsimonia-screen-quad-{seed}"
+    else:
+        raise SystemExit("seed is not a frozen confirmatory or screen seed")
 
     run_config_path = JOB_DIR / "run-config.json"
     run_config = json.loads(run_config_path.read_text())
