@@ -360,13 +360,18 @@ def train_arm_core(
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
         from torch.backends.cuda import (
-            enable_cudnn_sdp,
             enable_flash_sdp,
             enable_math_sdp,
             enable_mem_efficient_sdp,
         )
 
-        enable_cudnn_sdp(False)
+        try:
+            from torch.backends.cuda import enable_cudnn_sdp
+        except ImportError:
+            enable_cudnn_sdp = None  # torch < 2.3 has no cuDNN SDPA backend; absent == disabled
+
+        if enable_cudnn_sdp is not None:
+            enable_cudnn_sdp(False)
         enable_flash_sdp(True)
         enable_mem_efficient_sdp(False)
         enable_math_sdp(False)
