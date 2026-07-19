@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "files": [
-    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "2252a3ecc93864c809b377357534373d4016593b605dc1312411d36096ee26ec", "bytes": 406},
-    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "5c244b7b88b08cc19a8769113241948ea18747664ad1d00d65b62f12a072524b", "bytes": 2416},
+    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "8aa576a25cdf996ee1139f1c2ea7a82c1bcc1ce65be21e6a9f3c8c2da2a769d2", "bytes": 406},
+    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "d092fcb40754110254525806ca9b77049c96261ea0463d294a9538c45857a844", "bytes": 2416},
     {"path": "train_gpt.py", "sha256": "c146f47fa1d5e68ce64058562910dfa27109b75f238cc821ac585c91c74840ee", "bytes": 52657},
     {"path": "scripts/parsimonia_checkpoint_preflight.py", "sha256": "414a8861d06fc5638f04f85b0804aa95b2f6b88bb47c9d464aff55adb0bb87c1", "bytes": 30817},
     {"path": "scripts/train_parsimonia_checkpoints.py", "sha256": "465852c6ce8934326721f7193e45d441c10b4b0de6f40f694ebc3f467948fb2c", "bytes": 32394},
@@ -17,6 +17,6 @@
     {"path": "runpod/parsimonia-discovery-1337/wheels/numpy-2.4.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "e7dd01a46700b1967487141a66ac1a3cf0dd8ebf1f08db37d46389401512ca97", "bytes": 16621358},
     {"path": "runpod/parsimonia-discovery-1337/wheels/sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "0cdfecef430d985f1c2bcbfff3defd1d95dae876fbd0173376012d2d7d24044b", "bytes": 1387881},
     {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "28dce6e3c2526b5aa98acd34d1af4267651e6fbfcb6271c1752be33bc4cc3842", "bytes": 403},
-    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "8520a292ebc6235608109cb0877e6db8ca2a81b21ccce41a405adeb03eb04b1e", "bytes": 6100}
+    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "52496f2d9aeb4fa9556d3886aba74a591242eb610c42ac90332896a4a0a031e0", "bytes": 6139}
   ]
 }

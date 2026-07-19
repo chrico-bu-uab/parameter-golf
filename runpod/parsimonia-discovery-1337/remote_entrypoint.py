@@ -115,6 +115,7 @@ def install_offline_dependencies() -> None:
             "--no-deps",
             "--disable-pip-version-check",
             "--no-cache-dir",
+            "--break-system-packages",
             "--force-reinstall",
             *(str(path) for path in OFFLINE_WHEELS),
         ],

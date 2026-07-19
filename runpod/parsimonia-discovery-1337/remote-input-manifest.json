@@ -15,6 +15,6 @@
     {"path": "runpod/parsimonia-discovery-1337/wheels/numpy-2.4.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "e7dd01a46700b1967487141a66ac1a3cf0dd8ebf1f08db37d46389401512ca97", "bytes": 16621358},
     {"path": "runpod/parsimonia-discovery-1337/wheels/sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "0cdfecef430d985f1c2bcbfff3defd1d95dae876fbd0173376012d2d7d24044b", "bytes": 1387881},
     {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "28dce6e3c2526b5aa98acd34d1af4267651e6fbfcb6271c1752be33bc4cc3842", "bytes": 403},
-    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "8520a292ebc6235608109cb0877e6db8ca2a81b21ccce41a405adeb03eb04b1e", "bytes": 6100}
+    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "52496f2d9aeb4fa9556d3886aba74a591242eb610c42ac90332896a4a0a031e0", "bytes": 6139}
   ]
 }
