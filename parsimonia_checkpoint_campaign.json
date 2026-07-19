@@ -14,9 +14,9 @@
   },
   "science_registration": {
     "required_branch": "research/parsimonia",
-    "repository_ref": "317aadcdd66dc0d57de9ce0200fe760b3fc40c7c",
+    "repository_ref": "c93876401f6854f46e638e59b7617b16ed80d99c",
     "train_source_path": "train_gpt.py",
-    "train_source_sha256": "c146f47fa1d5e68ce64058562910dfa27109b75f238cc821ac585c91c74840ee",
+    "train_source_sha256": "8ed7fda5d0e9e1de72aadda9a2379f20b96e01d78ba32283eac0532839bfc48f",
     "data_manifest_path": "data/manifest.json",
     "data_manifest_sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6",
     "tokenizer": {
@@ -102,7 +102,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "e630fe1b090e10b6b600a048ae09032c2f33110b3f24fc39f217fc215d456590",
+      "sha256": "81efd086a04091c96df06fa913646b041517495eddd2e0b228ad6ad058afc27f",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
@@ -134,7 +134,7 @@
   "provider_contract": {
     "provider": "RunPod",
     "product": "GPU Cloud Pod",
-    "api_surface": "RunPod Pods REST API plus pinned runpodctl watchdog",
+    "api_surface": "RunPod GraphQL API plus direct SSH and controller watchdog",
     "cloud_type": "COMMUNITY",
     "rental_type": "ON_DEMAND_NON_INTERRUPTIBLE",
     "gpu_type_id": "NVIDIA GeForce RTX 3090",
@@ -142,10 +142,10 @@
     "minimum_vram_gb": 24,
     "maximum_returned_cost_per_hour_usd": "0.30",
     "public_reference_rate_usd_per_hour_on_2026_07_18": "0.22",
-    "image_tag": "runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404",
-    "image_digest_sha256": null,
+    "image_tag": "runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04",
+    "image_digest_sha256": "2594f25beeef751aeebcc207ba4c45a382ba174655f01e15cbbfad0e2bdb5ef8",
     "allowed_cuda_versions": [
-      "12.8"
+      "11.8"
     ],
     "container_disk_gb": 20,
     "pod_volume_gb": 0,

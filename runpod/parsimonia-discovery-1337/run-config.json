@@ -2,12 +2,12 @@
   "schema_name": "parsimonia.paired_checkpoint_run",
   "schema_version": 1,
   "campaign_path": "/workspace/job/parsimonia_checkpoint_campaign.json",
-  "campaign_sha256": "01aba31aef3cd042fcbeb2b03cadd66a6da1e616dea3ebe1edac4302db36e475",
+  "campaign_sha256": "95408869029fa6b55fe2efb0449633cc31c2561f71aab1a35f1a8243536c8d3c",
   "repository_provenance_path": "/workspace/job/runpod/parsimonia-discovery-1337/repository-provenance.json",
-  "repository_provenance_sha256": "96049da273a6402532c07fcc1336781cbad4adff280f3e1291f70779282c6e58",
+  "repository_provenance_sha256": "270d38aeea48e3e24b1f750cabf77623af38dd124f9d84e361e3145979e69498",
   "job_id": "parsimonia-discovery-pair-1337",
   "output_directory": "/workspace/job/results",
-  "device": "cuda",
+  "device": "cuda:0",
   "dtype": "bfloat16",
   "compile_model": true
 }

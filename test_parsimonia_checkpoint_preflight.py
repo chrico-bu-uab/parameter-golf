@@ -74,7 +74,7 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
             {"0.995"},
         )
         self.assertTrue(result["checkpoint_runner_ready"])
-        self.assertFalse(result["immutable_image_ready"])
+        self.assertTrue(result["immutable_image_ready"])
         self.assertFalse(result["provider_offer_ready"])
         self.assertFalse(result["launch_permitted_by_preflight"])
 
