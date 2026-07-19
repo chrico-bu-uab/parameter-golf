@@ -169,6 +169,14 @@ class ScreenArmTests(unittest.TestCase):
                 places=5,
             )
 
+            config["eval_device"] = "cuda:1"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError, "eval_device must be cpu, mps, or cuda:0"
+            ):
+                evaluate(config_path)
+            config["eval_device"] = "cpu"
+
             config["arms"]["baseline"]["checkpoint_sha256"] = "0" * 64
             config_path.write_text(json.dumps(config), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):

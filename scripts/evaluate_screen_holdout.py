@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Frozen holdout BPB evaluator for the four-arm screen.
 
-Local-only: the sealed holdout shard never ships to a pod. Byte accounting
-replicates train_gpt.eval_val exactly (leading-space bytes charged unless the
+Byte accounting replicates train_gpt.eval_val exactly (leading-space bytes charged
+unless the
 previous token is a boundary token). Strict config, no fallbacks.
 """
 
@@ -86,8 +86,8 @@ def evaluate(config_path: Path) -> dict:
     if seq_len <= 0 or batch_seqs <= 0:
         raise ValueError("train_seq_len and eval_batch_seqs must be positive")
 
-    if config["eval_device"] not in ("cpu", "mps"):
-        raise ValueError("eval_device must be cpu or mps")
+    if config["eval_device"] not in ("cpu", "mps", "cuda:0"):
+        raise ValueError("eval_device must be cpu, mps, or cuda:0")
     device = torch.device(config["eval_device"])
     token_limit = int(config["eval_token_limit"])
     if token_limit <= 0:

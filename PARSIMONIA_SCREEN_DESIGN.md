@@ -36,13 +36,13 @@ in the confirmatory design: relaunch only on infrastructure failure with zero
 recovered science artifacts; otherwise the seed is burned and a pre-registered
 replacement (20260725, 20260726) is amended in before it runs.
 
-## Outcome: sealed holdout BPB (local evaluation only)
+## Outcome: sealed holdout BPB
 
 - Holdout: `data/datasets/fineweb10B_sp1024/fineweb_train_000009.bin`
   (200,001,024 bytes, sha256
   `1e83ccea245bda9a3ed695d1d11abd24da8cb2b48808574a32bb1c0ff3c7bf35`),
   verified unreferenced by any code, registration, or git history at freeze
-  time. It never ships to a pod; `validation_access_allowed` stays false in
+  time. At the original freeze it did not ship to a pod; `validation_access_allowed` stays false in
   the training contract, and the burned contest validation split stays burned.
 - Evaluator: `scripts/evaluate_screen_holdout.py` (sha256
   `4047b63b62e8180aa3405a40bf7af3485798140d5fb60a0b738b09439049cf5d`),
@@ -61,6 +61,24 @@ shard — the first **16,777,216 tokens (2^24)** — evaluated on a single devic
 arithmetic for all eight arms. The comparison is within-evaluation, so device
 choice cannot favor any arm. Evaluator config carries `eval_device` and
 `eval_token_limit` explicitly; the result records both.
+
+**Post-observation execution-only amendment (2026-07-19):** the local MPS path
+was terminated after it consumed hours and produced only the first seed result.
+That partial result (`holdout-20260723.json`, sha256
+`720d6bdc27eaeba4736945318bb004065bcf4c422ad3fc3e9c5bc2de6b8d48cf`)
+is preserved but invalidated and must not determine the survivor verdict. The
+complete eight-checkpoint comparison is rerun on one pinned RunPod RTX 3090 with
+`eval_device = "cuda:0"`. This amendment changes only the execution device and
+data location. It does not change the sealed shard, 2^24-token prefix, tokenizer,
+checkpoints, float32 model arithmetic, batch size, BPB metric, arms, seeds, or
+survivor rule. Both seeds and all four arms are rerun in the same remote job so
+the observed partial local result cannot select what gets evaluated. The RunPod
+payload and recovered outputs remain hash-bound, and the local partial result is
+reported separately as invalidated operational evidence.
+
+This amendment follows the portfolio's standing remote-compute rule: a frozen
+local execution pin blocks material execution and requires an integrity-preserving
+amendment; it never authorizes a long laptop run.
 
 ## Pre-named survivor rule (screening only, no p-values)
 
