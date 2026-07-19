@@ -124,7 +124,11 @@ def install_offline_dependencies() -> None:
         timeout=180,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"offline dependency installation failed with status {result.returncode}")
+        detail = (result.stderr.strip() or result.stdout.strip())[-4096:]
+        raise RuntimeError(
+            "offline dependency installation failed "
+            f"with status {result.returncode} under Python {sys.version.split()[0]}: {detail}"
+        )
 
 
 def main() -> int:
