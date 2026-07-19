@@ -80,6 +80,11 @@
       "path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py",
       "sha256": "3a0ad2e10090908e5eef771f5d7f8788f44bfc97fab4b980ac67516bd2bc2515",
       "bytes": 6101
+    },
+    {
+      "path": "PARSIMONIA_CONFIRMATORY_DESIGN.md",
+      "sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32",
+      "bytes": 4906
     }
   ]
 }

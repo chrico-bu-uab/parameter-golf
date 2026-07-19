@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "files": [
-    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "6b4e0a3c8608b4aa13bf2838fc4a8de9c9f914781b7e86fe6e55ea7381f7dae0", "bytes": 406},
-    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "ce2013bf4fc6164109b0c876bc82e005c6d652deb24040efb465ffcc02b23dd7", "bytes": 2969},
+    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "58dd72c8b29a26280ee427b0031a3c65900172d18f5224a12d569ee406b6a7e1", "bytes": 406},
+    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "5d4801f35b8ebff0c36c028d010e20aa30274831840569b857775d7b64f21e53", "bytes": 3137},
     {"path": "train_gpt.py", "sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f", "bytes": 53455},
     {"path": "scripts/parsimonia_checkpoint_preflight.py", "sha256": "cc13f95772d118d6b839eb122813e6edf831b0a9f641af2cb5fec2cbd9e9e6e3", "bytes": 32232},
     {"path": "scripts/train_parsimonia_checkpoints.py", "sha256": "c8af731d6db82c8cf16f0dd181a8cdf89dbf07e223282c519647b5f3c2b996f4", "bytes": 33354},
@@ -18,6 +18,7 @@
     {"path": "runpod/parsimonia-discovery-1337/wheels/sentencepiece-0.2.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "27e38eee653abc3d387862e67bc5c8b6f428cd604e688b85d29170b7e725c26c", "bytes": 1387926},
     {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "63af9bf4797c5cc2030825c869da8d235032aa69fca750486a1541ed91236ea5", "bytes": 621},
     {"path": "runpod/parsimonia-discovery-1337/repository-provenance.json", "sha256": "830836bbec19b85654518f1a8f8b7969131dd2dd7b090f334701765046fbbdac", "bytes": 355},
-    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "3a0ad2e10090908e5eef771f5d7f8788f44bfc97fab4b980ac67516bd2bc2515", "bytes": 6101}
+    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "3a0ad2e10090908e5eef771f5d7f8788f44bfc97fab4b980ac67516bd2bc2515", "bytes": 6101},
+    {"path": "PARSIMONIA_CONFIRMATORY_DESIGN.md", "sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32", "bytes": 4906}
   ]
 }
