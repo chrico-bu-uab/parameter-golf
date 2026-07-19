@@ -12,11 +12,11 @@
   "image": "runpod/pytorch@sha256:2594f25beeef751aeebcc207ba4c45a382ba174655f01e15cbbfad0e2bdb5ef8",
   "command": {
     "path": "runpod/parsimonia-discovery-1337/run.sh",
-    "sha256": "a2839c387b170a377567c0640e49ef3f799a47a00e0e16233035d0c01fc04247"
+    "sha256": "7a3bab7e9f1bbd3d5fdb28dfe5c48c4336d7fec64f5c2155c1514fd76ce4b6ed"
   },
   "input_manifest": {
     "path": "runpod/parsimonia-discovery-1337/input-manifest.json",
-    "sha256": "c8367ca763b0c5bc43c625e21d492638c39dd261a82caa64ca9beb59cb6df02f"
+    "sha256": "c93bc854736531ac38c4d975c8bbdde5d5861f24821428d5f46c50b75500868b"
   },
   "artifact_recovery": {
     "path": "runpod/parsimonia-discovery-1337/artifact-recovery.json",
