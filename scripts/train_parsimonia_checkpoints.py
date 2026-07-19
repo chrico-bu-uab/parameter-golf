@@ -759,19 +759,19 @@ def finalize_pair_artifacts(
         for field in common_fields:
             if result[field] != baseline[field]:
                 raise RuntimeError(f"paired arm provenance mismatch for {field}: {arm}")
-    if results["baseline"]["arm_environment"] != {"ACN_OUTPUT": "0"}:
-        raise RuntimeError("baseline environment mismatch")
-    if results["acn"]["arm_environment"] != {"ACN_OUTPUT": "1"}:
-        raise RuntimeError("ACN environment mismatch")
+    registered_environments = {
+        arm["name"]: arm["environment"] for arm in campaign["science_registration"]["arms"]
+    }
+    for arm, result in results.items():
+        if result["arm_environment"] != registered_environments[arm]:
+            raise RuntimeError(f"{arm} environment mismatch")
 
-    artifact_names = [
-        ARM_FILE_NAMES["baseline"],
-        ARM_FILE_NAMES["acn"],
-        ARM_LOG_NAMES["baseline"],
-        ARM_LOG_NAMES["acn"],
-        "baseline.result.json",
-        "acn.result.json",
-    ]
+    job_arms = job["arms"]
+    artifact_names = (
+        [ARM_FILE_NAMES[arm] for arm in job_arms]
+        + [ARM_LOG_NAMES[arm] for arm in job_arms]
+        + [f"{arm}.result.json" for arm in job_arms]
+    )
     artifacts = []
     for name in artifact_names:
         path = output_directory / name
