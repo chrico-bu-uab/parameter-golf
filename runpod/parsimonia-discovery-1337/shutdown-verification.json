@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "watchdog_timeout_seconds": 11700,
+  "watchdog_timeout_seconds": 6840,
   "verification_timeout_seconds": 300,
   "verification_poll_seconds": 10,
   "termination_command_argv": [
