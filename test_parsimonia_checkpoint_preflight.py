@@ -84,7 +84,7 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         )
         self.assertEqual(result["discovery_seed"], 1337)
         self.assertEqual(result["untouched_seeds"], [20260718, 20260719, 20260720])
-        self.assertEqual(result["untouched_seed_status"], "confirmatory_registered_not_run")
+        self.assertEqual(result["untouched_seed_status"], "complete_confirmed")
 
     def test_job_at_or_above_one_dollar_fails_closed(self) -> None:
         campaign = _load_campaign()

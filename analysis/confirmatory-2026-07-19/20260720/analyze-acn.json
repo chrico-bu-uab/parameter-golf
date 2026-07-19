@@ -1,0 +1,12 @@
+{
+  "cophy_git_ref": "df8a534752fe795d0b36b3ca81667750145480aa",
+  "cophy_path": "/Users/temp/PycharmProjects/CoPhy",
+  "k": 10,
+  "n_null": 1000,
+  "output_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/atlas-analysis-acn.json",
+  "require_cophy_clean": false,
+  "schema_version": 1,
+  "seed": 1337,
+  "trace_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/atlas-acn.npz",
+  "trace_sha256": "10a4d467c2605b3c8e40a27c13ec5e48c4bce509807c6645d6576207e67ccf3e"
+}

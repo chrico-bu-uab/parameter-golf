@@ -1,0 +1,30 @@
+{
+  "arm": "baseline",
+  "capture_batch_size": 8,
+  "checkpoint_path": "/Users/temp/PycharmProjects/Orchestration/tmp/runpod-artifacts/parameter-golf/parsimonia-untouched-pair-20260720-runpod-02/results/baseline-final-step-000256.pt",
+  "checkpoint_sha256": "f2c85b3a73335a418171f4ac0ba5e09e652876d4d08bfbc20d216b141caf87a9",
+  "compile_atlas": false,
+  "device": "cpu",
+  "dtype": "float32",
+  "model": {
+    "acn_output": false,
+    "logit_softcap": 30.0,
+    "mlp_mult": 2,
+    "model_dim": 512,
+    "num_heads": 8,
+    "num_kv_heads": 4,
+    "num_layers": 9,
+    "qk_gain_init": 1.5,
+    "rope_base": 10000.0,
+    "tie_embeddings": true,
+    "tied_embed_init_std": 0.005,
+    "vocab_size": 1024
+  },
+  "output_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/atlas-baseline.npz",
+  "probe_manifest_path": "/Users/temp/parameter-golf/analysis/parsimonia-discovery-pair-1337-runpod-15/probe_manifest.json",
+  "probe_manifest_sha256": "d94595735633318d8efbd2f8b05d1cd058499f3f3866e82d6372eb3c6d6e1566",
+  "schema_version": 1,
+  "seed": 20260720,
+  "train_gpt_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
+  "training_step": 256
+}

@@ -179,11 +179,8 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
             }
             config_path = directory / "run.json"
             config_path.write_text(json.dumps(config), encoding="utf-8")
-            loaded, _, loaded_output = load_run_config(
-                config_path, require_empty_output=True
-            )
-            self.assertEqual(loaded, config)
-            self.assertEqual(loaded_output, output)
+            with self.assertRaisesRegex(ValueError, "frozen confirmatory jobs"):
+                load_run_config(config_path, require_empty_output=True)
             config["job_id"] = "parsimonia-discovery-pair-1337"
             config_path.write_text(json.dumps(config), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "discovery is complete and immutable"):

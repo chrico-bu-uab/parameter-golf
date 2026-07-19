@@ -90,7 +90,19 @@ The historical ACN gate tests are branch-bound and should be run from
 
 ## Current evidence boundary
 
-There are no retained paired baseline/ACN PyTorch checkpoints. The H100 work
+**Confirmed 2026-07-19 under the frozen design** (`PARSIMONIA_CONFIRMATORY_DESIGN.md`):
+across three untouched seed pairs (20260718/19/20), the frozen
+neighbor-rearrangement feature rank-predicts identity-bypass damage —
+per-pair statistics 0.917/0.883/0.927, joint T = 0.909, exhaustive
+728-sample shift-product null, p = 1/729 < 0.05 (the attainable floor;
+`analysis/confirmatory-2026-07-19/joint-result.json`). The confirmation
+licenses exactly the frozen claim for this model family at 256 steps; it
+says nothing about validation performance, ACN benefit, converged models,
+or any other feature. The discovery pair (seed 1337, Spearman
++0.933/+0.883) never entered the confirmatory statistic.
+
+Historical note (superseded): before 2026-07-19 there were no retained
+paired baseline/ACN PyTorch checkpoints. The H100 work
 preserved logs but not `final_model.pt`; the available MLX models are short,
 differently configured smokes. Consequently Phase 0 currently establishes the
 capture, ablation, and frozen prediction contracts only. Seventeen CPU semantic,

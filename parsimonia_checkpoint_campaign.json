@@ -125,7 +125,7 @@
         "role": "untouched_confirmation",
         "seed": 20260718,
         "job_id": "parsimonia-untouched-pair-20260718",
-        "status": "confirmatory_registered_not_run",
+        "status": "complete_confirmed",
         "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
         "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
       },
@@ -133,7 +133,7 @@
         "role": "untouched_confirmation",
         "seed": 20260719,
         "job_id": "parsimonia-untouched-pair-20260719",
-        "status": "confirmatory_registered_not_run",
+        "status": "complete_confirmed",
         "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
         "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
       },
@@ -141,7 +141,7 @@
         "role": "untouched_confirmation",
         "seed": 20260720,
         "job_id": "parsimonia-untouched-pair-20260720",
-        "status": "confirmatory_registered_not_run",
+        "status": "complete_confirmed",
         "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
         "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
       }
@@ -262,7 +262,7 @@
         "baseline",
         "acn"
       ],
-      "status": "confirmatory_registered_not_run",
+      "status": "complete_confirmed",
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
@@ -276,7 +276,7 @@
         "baseline",
         "acn"
       ],
-      "status": "confirmatory_registered_not_run",
+      "status": "complete_confirmed",
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
@@ -290,7 +290,7 @@
         "baseline",
         "acn"
       ],
-      "status": "confirmatory_registered_not_run",
+      "status": "complete_confirmed",
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",

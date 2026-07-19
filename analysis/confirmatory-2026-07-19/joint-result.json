@@ -1,0 +1,66 @@
+{
+  "acceptance_rule": "p_lt_alpha",
+  "alpha": "0.05",
+  "confirmed": true,
+  "input_provenance": [
+    {
+      "predictions": {
+        "acn": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260718/prediction-acn.json",
+          "sha256": "c18ec81ef242798955e190d77e8513fdbf7f8681187cc8e8053c80ff7a618749"
+        },
+        "baseline": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260718/prediction-baseline.json",
+          "sha256": "53be475429b3424ff3c213138b8a1c53d08c4cddf1c586f3f224edb5bc428a7e"
+        }
+      },
+      "seed": 20260718
+    },
+    {
+      "predictions": {
+        "acn": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260719/prediction-acn.json",
+          "sha256": "160eb52943c5dfd7cdcdf9e4cc79ed54ef9d71d0760202454662827f1266677a"
+        },
+        "baseline": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260719/prediction-baseline.json",
+          "sha256": "fa6be03bffffe43a07ea88f35a70fdd4132be43f02d16f3730abea025416169d"
+        }
+      },
+      "seed": 20260719
+    },
+    {
+      "predictions": {
+        "acn": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/prediction-acn.json",
+          "sha256": "de67e2b6bbe055f596ad76cebefa7a66f320a210bbeb8eadf235699f6c4e909f"
+        },
+        "baseline": {
+          "path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/prediction-baseline.json",
+          "sha256": "cc141f4853fd486a3b0c4e90b0e68fdea83d7e5da3bf6cb4e4e92456c4ce6a6f"
+        }
+      },
+      "seed": 20260720
+    }
+  ],
+  "joint_statistic": 0.9089739138274382,
+  "min_attainable_p": 0.0013717421124828531,
+  "null_exceeding": 0,
+  "null_family": "exhaustive_circular_shift_product_same_shift_within_pair",
+  "null_samples": 728,
+  "p_one_sided_plus_one": 0.0013717421124828531,
+  "per_pair_statistic": [
+    0.9166666666666667,
+    0.8833333333333333,
+    0.9269217414823143
+  ],
+  "preserves_serial_structure": true,
+  "preserves_within_pair_arm_dependence": true,
+  "schema_name": "parsimonia.confirmatory_joint_result",
+  "schema_version": 1,
+  "seeds": [
+    20260718,
+    20260719,
+    20260720
+  ]
+}

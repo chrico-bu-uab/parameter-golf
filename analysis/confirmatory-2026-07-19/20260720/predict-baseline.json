@@ -1,0 +1,13 @@
+{
+  "ablation_result_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/ablation-baseline.json",
+  "ablation_result_sha256": "ab4b7daaf05abcad408fda920d315d3f85968cc2e7854d40533c992d0a600778",
+  "atlas_result_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/atlas-analysis-baseline.json",
+  "atlas_result_sha256": "3ca9a4c88212eb388c1791286977ded61b849e6f31cc29c418ddc30f297c1286",
+  "expected_direction": "positive",
+  "feature": "neighbor_rearrangement",
+  "output_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260720/prediction-baseline.json",
+  "permutations": 8,
+  "schema_name": "parsimonia.geometry_prediction_config",
+  "schema_version": 1,
+  "seed": 1337
+}

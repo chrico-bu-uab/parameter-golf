@@ -1,0 +1,92 @@
+{
+  "ablation_delta": [
+    5.869393545084904,
+    0.4102616525391909,
+    0.2692602630052079,
+    0.1969165057629425,
+    0.04554068762422503,
+    0.04507567987434413,
+    0.03427922336095435,
+    0.08563677543452286,
+    0.10934130606790404
+  ],
+  "ablation_result_sha256": "2d2c4200629c98e3048c4a0ea807e452ae9d0d37da7d1d04f4becd3356826efd",
+  "atlas_result_sha256": "80e399d8ca32cd13b72386348d824500d54e321cb20e7ae09c4bff934d576a97",
+  "circular_shift_null": {
+    "confirmatory": false,
+    "min_attainable_p_one_sided_plus_one": 0.1111111111111111,
+    "p_one_sided_plus_one": 0.1111111111111111,
+    "preserves_serial_structure": true,
+    "rhos": [
+      0.31666666666666665,
+      -0.2333333333333333,
+      -0.7,
+      -0.7999999999999999,
+      -0.6,
+      -0.08333333333333334,
+      0.4666666666666666,
+      0.7666666666666667
+    ],
+    "role": "screening_and_falsification_only"
+  },
+  "depth_only_spearman_rho": -0.7333333333333334,
+  "expected_direction": "positive",
+  "feature": "neighbor_rearrangement",
+  "geometry": [
+    0.5791015625,
+    0.33867187499999996,
+    0.297265625,
+    0.34589843750000004,
+    0.261328125,
+    0.19355468749999993,
+    0.16035156249999982,
+    0.18828124999999996,
+    0.22890624999999987
+  ],
+  "layer_names": [
+    "block_00",
+    "block_01",
+    "block_02",
+    "block_03",
+    "block_04",
+    "block_05",
+    "block_06",
+    "block_07",
+    "block_08"
+  ],
+  "matched_provenance": {
+    "arm": "baseline",
+    "checkpoint_sha256": "843ee5ad54eafc00c820d8299da1e45c979f168b3df615a0bc3b0182a3d98652",
+    "model": {
+      "acn_output": false,
+      "logit_softcap": 30.0,
+      "mlp_mult": 2,
+      "model_dim": 512,
+      "num_heads": 8,
+      "num_kv_heads": 4,
+      "num_layers": 9,
+      "qk_gain_init": 1.5,
+      "rope_base": 10000.0,
+      "tie_embeddings": true,
+      "tied_embed_init_std": 0.005,
+      "vocab_size": 1024
+    },
+    "positions_sha256": "9a3069e65ccc5abd75e6c8d80f68deaec205cc0d210dfdd5633cb7ee859d8197",
+    "probe_manifest_sha256": "d94595735633318d8efbd2f8b05d1cd058499f3f3866e82d6372eb3c6d6e1566",
+    "seed": 20260718,
+    "token_ids_sha256": "18e7879c10c28c698be45706f334e3a57375bb4faf6324e208f804d93ceacf42",
+    "train_gpt_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
+    "training_step": 256
+  },
+  "outcome": "block_identity_bypass_mean_delta_nats_per_token",
+  "schema_name": "parsimonia.geometry_prediction_result",
+  "schema_version": 1,
+  "spearman_rho": 0.8666666666666667,
+  "status": "exploratory_single_checkpoint_no_prediction_claim",
+  "unrestricted_permutation_sanity_only": {
+    "confirmatory": false,
+    "p_one_sided_plus_one": 0.1111111111111111,
+    "permutations": 8,
+    "seed": 1337
+  }
+}

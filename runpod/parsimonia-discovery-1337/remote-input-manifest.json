@@ -8,8 +8,8 @@
     },
     {
       "path": "scripts/parsimonia_checkpoint_preflight.py",
-      "sha256": "cc13f95772d118d6b839eb122813e6edf831b0a9f641af2cb5fec2cbd9e9e6e3",
-      "bytes": 32232
+      "sha256": "87f1013152d8f5c05434d078cf634f837075afad7f818325ab85b4c59c1aa776",
+      "bytes": 32206
     },
     {
       "path": "scripts/train_parsimonia_checkpoints.py",
@@ -33,8 +33,8 @@
     },
     {
       "path": "parsimonia_checkpoint_campaign.json",
-      "sha256": "4c970f20d638028dad33a2ce613aca320ca2f4b6b0de12dd236d97bdbfab5d7f",
-      "bytes": 12784
+      "sha256": "8321b2afc5101e14c4099e920c572bf87b72e41d22789b02ef3df8e841f280ff",
+      "bytes": 12706
     },
     {
       "path": "data/manifest.json",
@@ -68,7 +68,7 @@
     },
     {
       "path": "runpod/parsimonia-discovery-1337/run-config.json",
-      "sha256": "63af9bf4797c5cc2030825c869da8d235032aa69fca750486a1541ed91236ea5",
+      "sha256": "f280c0c7364433ae8ecac8b7e26db346de3efad86e2b310dff58e0a7eec1018c",
       "bytes": 621
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py",
-      "sha256": "3a0ad2e10090908e5eef771f5d7f8788f44bfc97fab4b980ac67516bd2bc2515",
+      "sha256": "cf421797aeb3468fc38b764081ac49b327018fd936e3401574fe07a2aed59ee0",
       "bytes": 6101
     },
     {

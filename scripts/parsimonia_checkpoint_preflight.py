@@ -517,7 +517,7 @@ def validate_campaign(
             "role": "untouched_confirmation",
             "seed": seed,
             "job_id": f"parsimonia-untouched-pair-{seed}",
-            "status": "confirmatory_registered_not_run",
+            "status": "complete_confirmed",
             "discovery_result_sha256": DISCOVERY_RESULT_SHA256,
             "frozen_prediction_config_sha256": design_sha,
         }:
@@ -707,7 +707,7 @@ def validate_campaign(
         "science_binding": "valid",
         "discovery_seed": discovery["seed"],
         "untouched_seeds": [entry["seed"] for entry in rounds[1:]],
-        "untouched_seed_status": "confirmatory_registered_not_run",
+        "untouched_seed_status": "complete_confirmed",
         "checkpoint_runner_ready": runner_ready,
         "immutable_image_ready": image_ready,
         "provider_offer_ready": offer_ready,

@@ -1,0 +1,12 @@
+{
+  "cophy_git_ref": "df8a534752fe795d0b36b3ca81667750145480aa",
+  "cophy_path": "/Users/temp/PycharmProjects/CoPhy",
+  "k": 10,
+  "n_null": 1000,
+  "output_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260718/atlas-analysis-baseline.json",
+  "require_cophy_clean": false,
+  "schema_version": 1,
+  "seed": 1337,
+  "trace_path": "/Users/temp/parameter-golf/analysis/confirmatory-2026-07-19/20260718/atlas-baseline.npz",
+  "trace_sha256": "82d8d92204fe58b2d26bcb3b8cbb2d1517e51802161cf60ae7633d8207245348"
+}

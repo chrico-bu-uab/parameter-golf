@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
   "files": [
-    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "58dd72c8b29a26280ee427b0031a3c65900172d18f5224a12d569ee406b6a7e1", "bytes": 406},
-    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "5d4801f35b8ebff0c36c028d010e20aa30274831840569b857775d7b64f21e53", "bytes": 3137},
+    {"path": "runpod/parsimonia-discovery-1337/run.sh", "sha256": "652a1db2dae9adf9813ee9d47470bbaf1b2fbedae910fc07e10de4eab04d45e2", "bytes": 406},
+    {"path": "runpod/parsimonia-discovery-1337/remote-input-manifest.json", "sha256": "817699946269a8c32ef4342c880c2b9729864bd6a8312e62fda5fd0f9477ab3a", "bytes": 3137},
     {"path": "train_gpt.py", "sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f", "bytes": 53455},
-    {"path": "scripts/parsimonia_checkpoint_preflight.py", "sha256": "cc13f95772d118d6b839eb122813e6edf831b0a9f641af2cb5fec2cbd9e9e6e3", "bytes": 32232},
+    {"path": "scripts/parsimonia_checkpoint_preflight.py", "sha256": "87f1013152d8f5c05434d078cf634f837075afad7f818325ab85b4c59c1aa776", "bytes": 32206},
     {"path": "scripts/train_parsimonia_checkpoints.py", "sha256": "c8af731d6db82c8cf16f0dd181a8cdf89dbf07e223282c519647b5f3c2b996f4", "bytes": 33354},
     {"path": "parsimonia/__init__.py", "sha256": "d3692d42638f128dd5727a53b1159bf803f7414b1ff6bef4314aeb39f8725d89", "bytes": 313},
     {"path": "parsimonia/atlas.py", "sha256": "6ffa83638b787a7c4c32e864b1541bf882d6c1f6f013b911781e112d3d74e0a8", "bytes": 9102},
     {"path": "parsimonia/probe.py", "sha256": "2caf39a8f70f636d8b2556186ecebaf15af35c59506756da19b9a5369056b5d8", "bytes": 5695},
-    {"path": "parsimonia_checkpoint_campaign.json", "sha256": "4c970f20d638028dad33a2ce613aca320ca2f4b6b0de12dd236d97bdbfab5d7f", "bytes": 12784},
+    {"path": "parsimonia_checkpoint_campaign.json", "sha256": "8321b2afc5101e14c4099e920c572bf87b72e41d22789b02ef3df8e841f280ff", "bytes": 12706},
     {"path": "data/manifest.json", "sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6", "bytes": 1925},
     {"path": "data/tokenizers/fineweb_1024_bpe.model", "sha256": "4f5e8adb109c66b4886963bc75a7befd73bda36d27fd7102df8e9e66503b0e2a", "bytes": 254483},
     {"path": "data/datasets/fineweb10B_sp1024/fineweb_train_000000.bin", "sha256": "afadf92015bbb3d5f2f51173132a191a2e4567ff33a67cc0ea4b00aed5c9bbcf", "bytes": 200001024},
     {"path": "data/datasets/fineweb10B_sp1024/fineweb_train_000001.bin", "sha256": "96df2f72aa591d738ee39f4f3a8cdebc18f56879570b12e3a48a45b31edb5fe3", "bytes": 200001024},
     {"path": "runpod/parsimonia-discovery-1337/wheels/numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", "sha256": "ffa75af20b44f8dba823498024771d5ac50620e6915abac414251bd971b4529f", "bytes": 18240889},
     {"path": "runpod/parsimonia-discovery-1337/wheels/sentencepiece-0.2.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", "sha256": "27e38eee653abc3d387862e67bc5c8b6f428cd604e688b85d29170b7e725c26c", "bytes": 1387926},
-    {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "63af9bf4797c5cc2030825c869da8d235032aa69fca750486a1541ed91236ea5", "bytes": 621},
+    {"path": "runpod/parsimonia-discovery-1337/run-config.json", "sha256": "f280c0c7364433ae8ecac8b7e26db346de3efad86e2b310dff58e0a7eec1018c", "bytes": 621},
     {"path": "runpod/parsimonia-discovery-1337/repository-provenance.json", "sha256": "830836bbec19b85654518f1a8f8b7969131dd2dd7b090f334701765046fbbdac", "bytes": 355},
-    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "3a0ad2e10090908e5eef771f5d7f8788f44bfc97fab4b980ac67516bd2bc2515", "bytes": 6101},
+    {"path": "runpod/parsimonia-discovery-1337/remote_entrypoint.py", "sha256": "cf421797aeb3468fc38b764081ac49b327018fd936e3401574fe07a2aed59ee0", "bytes": 6101},
     {"path": "PARSIMONIA_CONFIRMATORY_DESIGN.md", "sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32", "bytes": 4906}
   ]
 }

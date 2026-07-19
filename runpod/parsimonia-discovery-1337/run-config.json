@@ -2,7 +2,7 @@
   "schema_name": "parsimonia.paired_checkpoint_run",
   "schema_version": 1,
   "campaign_path": "/workspace/job/parsimonia_checkpoint_campaign.json",
-  "campaign_sha256": "4c970f20d638028dad33a2ce613aca320ca2f4b6b0de12dd236d97bdbfab5d7f",
+  "campaign_sha256": "8321b2afc5101e14c4099e920c572bf87b72e41d22789b02ef3df8e841f280ff",
   "repository_provenance_path": "/workspace/job/runpod/parsimonia-discovery-1337/repository-provenance.json",
   "repository_provenance_sha256": "830836bbec19b85654518f1a8f8b7969131dd2dd7b090f334701765046fbbdac",
   "job_id": "parsimonia-untouched-pair-20260718",
