@@ -85,6 +85,11 @@
       "path": "PARSIMONIA_CONFIRMATORY_DESIGN.md",
       "sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32",
       "bytes": 4906
+    },
+    {
+      "path": "PARSIMONIA_SCREEN_DESIGN.md",
+      "sha256": "fa2e3a3db6353909ab0fa862028b386fda85dc38465da5c881441c85235c67b1",
+      "bytes": 4163
     }
   ]
 }
