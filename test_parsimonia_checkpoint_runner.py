@@ -28,6 +28,7 @@ from scripts.train_parsimonia_checkpoints import (
 ROOT = Path(__file__).resolve().parent
 CAMPAIGN = ROOT / "parsimonia_checkpoint_campaign.json"
 RUNNER = ROOT / "scripts" / "train_parsimonia_checkpoints.py"
+PROVENANCE = ROOT / "runpod/parsimonia-discovery-1337/repository-provenance.json"
 
 
 def _write_shard(path: Path, tokens: np.ndarray) -> None:
@@ -168,6 +169,8 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
                 "schema_version": CONFIG_SCHEMA_VERSION,
                 "campaign_path": str(CAMPAIGN),
                 "campaign_sha256": campaign_sha256,
+                "repository_provenance_path": str(PROVENANCE),
+                "repository_provenance_sha256": sha256_file(PROVENANCE),
                 "job_id": "parsimonia-discovery-pair-1337",
                 "output_directory": str(output),
                 "device": "cuda",

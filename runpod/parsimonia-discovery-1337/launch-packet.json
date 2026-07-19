@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "campaign_id": "runpod-microcampaign-2026-07-18",
-  "attempt_id": "parsimonia-discovery-pair-1337-runpod-08",
+  "attempt_id": "parsimonia-discovery-pair-1337-runpod-09",
   "science_job_id": "parsimonia-discovery-pair-1337",
   "provider_offer_id": "COMMUNITY:NVIDIA GeForce RTX 3090",
   "gpu_type": "NVIDIA GeForce RTX 3090",
@@ -12,15 +12,15 @@
   "image": "runpod/pytorch@sha256:3e874356857adfa3e8faa3fd913b65bd127f77a0fe2e489513e7775e1c1e16b1",
   "command": {
     "path": "runpod/parsimonia-discovery-1337/run.sh",
-    "sha256": "8aa576a25cdf996ee1139f1c2ea7a82c1bcc1ce65be21e6a9f3c8c2da2a769d2"
+    "sha256": "3f381a163c213c7e2783f48414e7857f992ca7888df4a931fa37d8bcfe879771"
   },
   "input_manifest": {
     "path": "runpod/parsimonia-discovery-1337/input-manifest.json",
-    "sha256": "f3b88bf045362b7073a2cb35a923a2c461556a1328ffc7744175fb525145a19c"
+    "sha256": "b16e8bf919fd2bedc35f35b0040c93b21cd6196f3876b1b740ddb7d961e6b7ef"
   },
   "artifact_recovery": {
     "path": "runpod/parsimonia-discovery-1337/artifact-recovery.json",
-    "sha256": "73488f6b83d8ef96170a1ccd05d631590ae2872a4bea659b95d6e0ba7f8467e5"
+    "sha256": "d6b4b1b948a02d251b89b9c9de29cd2878801ccd8460460573b2dd725ed237ce"
   },
   "shutdown_verification": {
     "path": "runpod/parsimonia-discovery-1337/shutdown-verification.json",

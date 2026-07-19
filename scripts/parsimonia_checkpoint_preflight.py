@@ -44,6 +44,14 @@ SCIENCE_FIELDS = {
     "rounds",
 }
 FILE_FIELDS = {"path", "sha256", "bytes"}
+PROVENANCE_FIELDS = {
+    "schema_version",
+    "required_branch",
+    "repository_ref",
+    "train_source_path",
+    "train_source_sha256",
+    "git_blob_sha256",
+}
 ARM_FIELDS = {"name", "environment"}
 TRAINING_FIELDS = {
     "model",
@@ -336,7 +344,12 @@ def _nullable_sha(value: object, label: str) -> None:
         raise ValueError(f"{label} must be null or a lowercase SHA-256")
 
 
-def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
+def validate_campaign(
+    campaign_path: Path,
+    *,
+    root: Path,
+    repository_provenance_path: Path | None,
+) -> dict:
     campaign = _exact(_load_json(campaign_path), CAMPAIGN_FIELDS, "campaign")
     if campaign["schema_version"] != 1:
         raise ValueError("campaign.schema_version must equal 1")
@@ -349,21 +362,37 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
     _string_list(claim["forbidden_inferences"], "claim_boundary.forbidden_inferences")
 
     science = _exact(campaign["science_registration"], SCIENCE_FIELDS, "science_registration")
-    if _git(root, "branch", "--show-current") != science["required_branch"]:
-        raise ValueError("current branch does not match science_registration.required_branch")
     repository_ref = _nonempty_string(science["repository_ref"], "science_registration.repository_ref")
     if not FULL_GIT_SHA.fullmatch(repository_ref):
         raise ValueError("science_registration.repository_ref must be a full lowercase git SHA")
-    if _git(root, "rev-parse", "--verify", f"{repository_ref}^{{commit}}") != repository_ref:
-        raise ValueError("science_registration.repository_ref did not resolve exactly")
-
     train_relative = _nonempty_string(science["train_source_path"], "science_registration.train_source_path")
     train_source = _repo_file(root, train_relative, "science_registration.train_source_path")
     train_sha = _nonempty_string(science["train_source_sha256"], "science_registration.train_source_sha256")
     if _sha256(train_source) != train_sha:
         raise ValueError("science_registration.train_source_sha256 mismatch in working tree")
-    if _git_blob_sha256(root, repository_ref, train_relative) != train_sha:
-        raise ValueError("science_registration.train_source_sha256 mismatch at repository_ref")
+    if repository_provenance_path is None:
+        if _git(root, "branch", "--show-current") != science["required_branch"]:
+            raise ValueError("current branch does not match science_registration.required_branch")
+        if _git(root, "rev-parse", "--verify", f"{repository_ref}^{{commit}}") != repository_ref:
+            raise ValueError("science_registration.repository_ref did not resolve exactly")
+        if _git_blob_sha256(root, repository_ref, train_relative) != train_sha:
+            raise ValueError("science_registration.train_source_sha256 mismatch at repository_ref")
+    else:
+        provenance = _exact(
+            _load_json(repository_provenance_path),
+            PROVENANCE_FIELDS,
+            "repository_provenance",
+        )
+        expected_provenance = {
+            "schema_version": 1,
+            "required_branch": science["required_branch"],
+            "repository_ref": repository_ref,
+            "train_source_path": train_relative,
+            "train_source_sha256": train_sha,
+            "git_blob_sha256": train_sha,
+        }
+        if provenance != expected_provenance:
+            raise ValueError("staged repository provenance does not match science registration")
 
     data_manifest = _repo_file(root, science["data_manifest_path"], "science_registration.data_manifest_path")
     if _sha256(data_manifest) != science["data_manifest_sha256"]:
@@ -691,7 +720,9 @@ def validate_campaign(campaign_path: Path, *, root: Path) -> dict:
 
 
 def audit_local_readiness(campaign_path: Path, *, root: Path) -> dict:
-    validation = validate_campaign(campaign_path, root=root)
+    validation = validate_campaign(
+        campaign_path, root=root, repository_provenance_path=None
+    )
     runpod_key_present = bool(os.environ.get("RUNPOD_API_KEY"))
     tools = {
         name: shutil.which(name) is not None
@@ -742,7 +773,9 @@ def main() -> int:
     except ValueError as exc:
         raise ValueError("campaign path must stay within repository root") from exc
     if args.command == "dry-run":
-        result = validate_campaign(campaign_path, root=root)
+        result = validate_campaign(
+            campaign_path, root=root, repository_provenance_path=None
+        )
     else:
         result = audit_local_readiness(campaign_path, root=root)
     print(json.dumps(result, indent=2, sort_keys=True))

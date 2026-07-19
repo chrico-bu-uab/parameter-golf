@@ -15,6 +15,7 @@ from scripts.parsimonia_checkpoint_preflight import (
 
 ROOT = Path(__file__).resolve().parent
 CAMPAIGN = ROOT / "parsimonia_checkpoint_campaign.json"
+PROVENANCE = ROOT / "runpod/parsimonia-discovery-1337/repository-provenance.json"
 
 
 def _load_campaign() -> dict:
@@ -31,7 +32,9 @@ def _validate_modified(campaign: dict) -> dict:
         json.dump(campaign, handle)
         path = Path(handle.name)
     try:
-        return validate_campaign(path, root=ROOT)
+        return validate_campaign(
+            path, root=ROOT, repository_provenance_path=None
+        )
     finally:
         path.unlink()
 
@@ -58,7 +61,9 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
             )
 
     def test_registered_campaign_is_valid_and_never_launches(self) -> None:
-        result = validate_campaign(CAMPAIGN, root=ROOT)
+        result = validate_campaign(
+            CAMPAIGN, root=ROOT, repository_provenance_path=None
+        )
         self.assertEqual(result["science_binding"], "valid")
         self.assertEqual(result["campaign_cap_usd"], "10.00")
         self.assertEqual(result["reserved_worst_case_usd"], "1.99")
@@ -74,7 +79,9 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         self.assertFalse(result["launch_permitted_by_preflight"])
 
     def test_untouched_seed_is_locked_and_distinct(self) -> None:
-        result = validate_campaign(CAMPAIGN, root=ROOT)
+        result = validate_campaign(
+            CAMPAIGN, root=ROOT, repository_provenance_path=None
+        )
         self.assertEqual(result["discovery_seed"], 1337)
         self.assertEqual(result["untouched_seed"], 20260718)
         self.assertEqual(result["untouched_seed_status"], "locked_until_discovery_freeze")
@@ -153,9 +160,26 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
             path = Path(handle.name)
         try:
             with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
-                validate_campaign(path, root=ROOT)
+                validate_campaign(
+                    path, root=ROOT, repository_provenance_path=None
+                )
         finally:
             path.unlink()
+
+    def test_staged_repository_provenance_replaces_ambient_git_exactly(self) -> None:
+        result = validate_campaign(
+            CAMPAIGN, root=ROOT, repository_provenance_path=PROVENANCE
+        )
+        self.assertEqual(result["science_binding"], "valid")
+        with tempfile.TemporaryDirectory() as temporary:
+            tampered = json.loads(PROVENANCE.read_text(encoding="utf-8"))
+            tampered["repository_ref"] = "0" * 40
+            path = Path(temporary) / "provenance.json"
+            path.write_text(json.dumps(tampered), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                validate_campaign(
+                    CAMPAIGN, root=ROOT, repository_provenance_path=path
+                )
 
     def test_local_audit_is_read_only_and_cannot_launch(self) -> None:
         result = audit_local_readiness(CAMPAIGN, root=ROOT)

@@ -43,6 +43,8 @@ CONFIG_FIELDS = {
     "schema_version",
     "campaign_path",
     "campaign_sha256",
+    "repository_provenance_path",
+    "repository_provenance_sha256",
     "job_id",
     "output_directory",
     "device",
@@ -171,7 +173,18 @@ def load_run_config(path: Path, *, require_empty_output: bool) -> tuple[dict, di
         raise ValueError("campaign_sha256 must be a lowercase SHA-256")
     if sha256_file(campaign_path) != config["campaign_sha256"]:
         raise ValueError("campaign SHA-256 mismatch")
-    validation = validate_campaign(campaign_path, root=REPO_ROOT)
+    provenance_path = Path(config["repository_provenance_path"])
+    if not provenance_path.is_absolute() or not provenance_path.is_file():
+        raise ValueError("repository_provenance_path must be an existing absolute file")
+    if not FULL_SHA256.fullmatch(str(config["repository_provenance_sha256"])):
+        raise ValueError("repository_provenance_sha256 must be a lowercase SHA-256")
+    if sha256_file(provenance_path) != config["repository_provenance_sha256"]:
+        raise ValueError("repository provenance SHA-256 mismatch")
+    validation = validate_campaign(
+        campaign_path,
+        root=REPO_ROOT,
+        repository_provenance_path=provenance_path,
+    )
     if not validation["checkpoint_runner_ready"]:
         raise ValueError("campaign checkpoint runner is not ready")
     campaign = load_json_no_duplicates(campaign_path)

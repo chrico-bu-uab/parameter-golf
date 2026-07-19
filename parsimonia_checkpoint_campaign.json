@@ -102,7 +102,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "465852c6ce8934326721f7193e45d441c10b4b0de6f40f694ebc3f467948fb2c",
+      "sha256": "e630fe1b090e10b6b600a048ae09032c2f33110b3f24fc39f217fc215d456590",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
@@ -190,7 +190,7 @@
     "termination_confirmation_deadline_seconds": 10200,
     "artifact_transfer": "scp_or_rsync_to_local_before_delete",
     "required_remote_inputs": [
-      "registered git archive at repository_ref",
+      "hash-bound staged repository provenance locally verified against repository_ref",
       "two registered training shards only",
       "registered SentencePiece tokenizer",
       "implemented and hash-bound checkpoint-only runner"
