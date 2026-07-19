@@ -659,8 +659,11 @@ def validate_campaign(
         _string_list(execution[key], f"execution_contract.{key}")
 
     jobs = campaign["jobs"]
-    if not isinstance(jobs, list) or len(jobs) != 1 + len(CONFIRMATORY_SEEDS):
-        raise ValueError("jobs must contain exactly the discovery and frozen confirmatory pairs")
+    expected_jobs = 1 + len(CONFIRMATORY_SEEDS) + len(SCREEN_SEEDS)
+    if not isinstance(jobs, list) or len(jobs) != expected_jobs:
+        raise ValueError(
+            "jobs must contain exactly the discovery, confirmatory, and frozen screen entries"
+        )
     job_by_id = {}
     worst_case_by_id = {}
     exclusive_cap = _decimal(
@@ -762,7 +765,8 @@ def validate_campaign(
         "campaign_id": campaign_id,
         "science_binding": "valid",
         "discovery_seed": discovery["seed"],
-        "untouched_seeds": [entry["seed"] for entry in rounds[1:]],
+        "untouched_seeds": [entry["seed"] for entry in rounds[1 : 1 + len(CONFIRMATORY_SEEDS)]],
+        "screen_seeds": [entry["seed"] for entry in rounds[1 + len(CONFIRMATORY_SEEDS) :]],
         "untouched_seed_status": "complete_confirmed",
         "checkpoint_runner_ready": runner_ready,
         "immutable_image_ready": image_ready,

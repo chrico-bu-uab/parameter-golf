@@ -14,9 +14,9 @@
   },
   "science_registration": {
     "required_branch": "research/parsimonia",
-    "repository_ref": "a819b13b74f91284bb2f7e058479bde7b9b43f03",
+    "repository_ref": "f2bca37621f78eece8254d65dad0ae6497bc4f54",
     "train_source_path": "train_gpt.py",
-    "train_source_sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
+    "train_source_sha256": "85d6330834216db59af01481fdd934f7056da56f6f26a1d2d5b31a867e0419fd",
     "data_manifest_path": "data/manifest.json",
     "data_manifest_sha256": "01b1eef90dea55917eb606e522dd960f2cccd300db9d7aee49f57273b19340c6",
     "tokenizer": {
@@ -50,6 +50,21 @@
         "name": "acn",
         "environment": {
           "ACN_OUTPUT": "1"
+        }
+      },
+      {
+        "name": "router",
+        "environment": {
+          "ACN_OUTPUT": "0",
+          "READOUT_MODE": "router"
+        }
+      },
+      {
+        "name": "router_balanced",
+        "environment": {
+          "ACN_OUTPUT": "0",
+          "READOUT_MODE": "router_balanced",
+          "ROUTER_BALANCE_LAMBDA": "0.01"
         }
       }
     ],
@@ -102,7 +117,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "c8af731d6db82c8cf16f0dd181a8cdf89dbf07e223282c519647b5f3c2b996f4",
+      "sha256": "cd3befc10e27dc64df1b53a37e4c70d9e1fd7ba2aa53f6ab316ddc4d76844c27",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
@@ -144,6 +159,22 @@
         "status": "complete_confirmed",
         "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
         "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
+      },
+      {
+        "role": "screen",
+        "seed": 20260723,
+        "job_id": "parsimonia-screen-quad-20260723",
+        "status": "screen_registered_not_run",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "fa2e3a3db6353909ab0fa862028b386fda85dc38465da5c881441c85235c67b1"
+      },
+      {
+        "role": "screen",
+        "seed": 20260724,
+        "job_id": "parsimonia-screen-quad-20260724",
+        "status": "screen_registered_not_run",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "fa2e3a3db6353909ab0fa862028b386fda85dc38465da5c881441c85235c67b1"
       }
     ]
   },
@@ -252,7 +283,8 @@
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.995"
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "ACN_OUTPUT"
     },
     {
       "job_id": "parsimonia-untouched-pair-20260718",
@@ -266,7 +298,8 @@
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.995"
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "ACN_OUTPUT"
     },
     {
       "job_id": "parsimonia-untouched-pair-20260719",
@@ -280,7 +313,8 @@
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.995"
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "ACN_OUTPUT"
     },
     {
       "job_id": "parsimonia-untouched-pair-20260720",
@@ -294,21 +328,58 @@
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
-      "worst_case_charge_usd": "0.995"
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "ACN_OUTPUT"
+    },
+    {
+      "job_id": "parsimonia-screen-quad-20260723",
+      "role": "screen",
+      "seed": 20260723,
+      "arms": [
+        "baseline",
+        "acn",
+        "router",
+        "router_balanced"
+      ],
+      "status": "screen_registered_not_run",
+      "maximum_billable_hours": "3.25",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "READOUT_MODE"
+    },
+    {
+      "job_id": "parsimonia-screen-quad-20260724",
+      "role": "screen",
+      "seed": 20260724,
+      "arms": [
+        "baseline",
+        "acn",
+        "router",
+        "router_balanced"
+      ],
+      "status": "screen_registered_not_run",
+      "maximum_billable_hours": "3.25",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.995",
+      "arm_difference": "READOUT_MODE"
     }
   ],
   "cost_ledger": {
     "currency": "USD",
     "campaign_cap_usd": "10.00",
-    "spent_to_date_usd": "0.32",
+    "spent_to_date_usd": "0.62",
     "reserved_job_ids": [
       "parsimonia-discovery-pair-1337",
       "parsimonia-untouched-pair-20260718",
       "parsimonia-untouched-pair-20260719",
-      "parsimonia-untouched-pair-20260720"
+      "parsimonia-untouched-pair-20260720",
+      "parsimonia-screen-quad-20260723",
+      "parsimonia-screen-quad-20260724"
     ],
-    "reserved_worst_case_usd": "3.980",
-    "uncommitted_balance_usd": "5.700",
+    "reserved_worst_case_usd": "5.970",
+    "uncommitted_balance_usd": "3.410",
     "maximum_charge_per_job_exclusive_usd": "1.00",
     "charge_formula": "gpu_count * maximum_billable_hours * maximum_rate_usd_per_hour + maximum_ancillary_usd",
     "failed_or_rejected_pod_charges_count_against_cap": true
@@ -320,13 +391,15 @@
     ]
   },
   "authorization": {
-    "authorized_by": "user (session directive 2026-07-19: confirmatory campaign, <=5 USD per run, <=50 USD total, 6-hour window)",
+    "authorized_by": "user (session directives 2026-07-19: confirmatory + four-arm screen, <=5 USD per run, <=50 USD total, 6-hour windows)",
     "authorized_job_ids": [
       "parsimonia-untouched-pair-20260718",
       "parsimonia-untouched-pair-20260719",
-      "parsimonia-untouched-pair-20260720"
+      "parsimonia-untouched-pair-20260720",
+      "parsimonia-screen-quad-20260723",
+      "parsimonia-screen-quad-20260724"
     ],
-    "maximum_cumulative_usd": "2.985",
-    "authorized_at": "2026-07-19T08:45:00-05:00"
+    "maximum_cumulative_usd": "4.975",
+    "authorized_at": "2026-07-19T11:30:00-05:00"
   }
 }

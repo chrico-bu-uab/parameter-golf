@@ -3,18 +3,18 @@
   "files": [
     {
       "path": "train_gpt.py",
-      "sha256": "181b281f020261973a49cc6d75b479efc2973711257708efd47eec9d83645f6f",
-      "bytes": 53455
+      "sha256": "85d6330834216db59af01481fdd934f7056da56f6f26a1d2d5b31a867e0419fd",
+      "bytes": 55902
     },
     {
       "path": "scripts/parsimonia_checkpoint_preflight.py",
-      "sha256": "87f1013152d8f5c05434d078cf634f837075afad7f818325ab85b4c59c1aa776",
-      "bytes": 32206
+      "sha256": "3ff856c9056f52becf0e280d844a469ca6ec5c8579e9159da0228abf56c65358",
+      "bytes": 34724
     },
     {
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "c8af731d6db82c8cf16f0dd181a8cdf89dbf07e223282c519647b5f3c2b996f4",
-      "bytes": 33354
+      "sha256": "cd3befc10e27dc64df1b53a37e4c70d9e1fd7ba2aa53f6ab316ddc4d76844c27",
+      "bytes": 34933
     },
     {
       "path": "parsimonia/__init__.py",
@@ -33,8 +33,8 @@
     },
     {
       "path": "parsimonia_checkpoint_campaign.json",
-      "sha256": "8321b2afc5101e14c4099e920c572bf87b72e41d22789b02ef3df8e841f280ff",
-      "bytes": 12706
+      "sha256": "e1bade298181757d25936cfedb588bdbab2b9d15d243a14ec80a3310c5dd22b7",
+      "bytes": 15066
     },
     {
       "path": "data/manifest.json",
@@ -68,12 +68,12 @@
     },
     {
       "path": "runpod/parsimonia-discovery-1337/run-config.json",
-      "sha256": "f280c0c7364433ae8ecac8b7e26db346de3efad86e2b310dff58e0a7eec1018c",
+      "sha256": "c851f71917a35da1ccaa378816d39f55066a24ef0e6b476296351bf1b7feeaa5",
       "bytes": 621
     },
     {
       "path": "runpod/parsimonia-discovery-1337/repository-provenance.json",
-      "sha256": "830836bbec19b85654518f1a8f8b7969131dd2dd7b090f334701765046fbbdac",
+      "sha256": "31675cf0f8548a3312fb88d3a00ac3db154cf20fbdb792f8e82ee9db4f9eff8e",
       "bytes": 355
     },
     {
