@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "campaign_id": "runpod-microcampaign-2026-07-18",
-  "attempt_id": "parsimonia-discovery-pair-1337-runpod-03",
+  "attempt_id": "parsimonia-discovery-pair-1337-runpod-04",
   "science_job_id": "parsimonia-discovery-pair-1337",
   "provider_offer_id": "COMMUNITY:NVIDIA GeForce RTX 3090",
   "gpu_type": "NVIDIA GeForce RTX 3090",
@@ -20,7 +20,7 @@
   },
   "artifact_recovery": {
     "path": "runpod/parsimonia-discovery-1337/artifact-recovery.json",
-    "sha256": "4272c7480d163958dfa99cfaa512731167f127d99f5abba708b9f825b6c8be65"
+    "sha256": "a9fdd94f0c7f709f905aa730a4e73a8092744daca32258ea290e83e0848c760a"
   },
   "shutdown_verification": {
     "path": "runpod/parsimonia-discovery-1337/shutdown-verification.json",
