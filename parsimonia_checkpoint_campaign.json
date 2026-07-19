@@ -102,7 +102,7 @@
     "checkpoint_runner": {
       "status": "implemented_hash_bound",
       "path": "scripts/train_parsimonia_checkpoints.py",
-      "sha256": "0a58a0410aa2b48f6a8ffcb18d48ae55eb99870db6e6fa80d7878c4f803b9e24",
+      "sha256": "c8af731d6db82c8cf16f0dd181a8cdf89dbf07e223282c519647b5f3c2b996f4",
       "required_behavior": [
         "must never glob, open, load, copy, or evaluate fineweb_val tokens",
         "must run exactly 256 completed optimizer steps for each arm",
@@ -117,17 +117,33 @@
         "role": "discovery",
         "seed": 1337,
         "job_id": "parsimonia-discovery-pair-1337",
-        "status": "registered_not_run",
-        "discovery_result_sha256": null,
-        "frozen_prediction_config_sha256": null
+        "status": "complete_exploratory",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
       },
       {
         "role": "untouched_confirmation",
         "seed": 20260718,
         "job_id": "parsimonia-untouched-pair-20260718",
-        "status": "locked_until_discovery_freeze",
-        "discovery_result_sha256": null,
-        "frozen_prediction_config_sha256": null
+        "status": "confirmatory_registered_not_run",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
+      },
+      {
+        "role": "untouched_confirmation",
+        "seed": 20260719,
+        "job_id": "parsimonia-untouched-pair-20260719",
+        "status": "confirmatory_registered_not_run",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
+      },
+      {
+        "role": "untouched_confirmation",
+        "seed": 20260720,
+        "job_id": "parsimonia-untouched-pair-20260720",
+        "status": "confirmatory_registered_not_run",
+        "discovery_result_sha256": "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4",
+        "frozen_prediction_config_sha256": "7ccb861639bb050daf9c2b24beb24df8c88b9ba596cfcf178a45ccc8c7b5bb32"
       }
     ]
   },
@@ -232,7 +248,7 @@
         "baseline",
         "acn"
       ],
-      "status": "registered_not_run",
+      "status": "complete_exploratory",
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
@@ -246,7 +262,35 @@
         "baseline",
         "acn"
       ],
-      "status": "locked_until_discovery_freeze",
+      "status": "confirmatory_registered_not_run",
+      "maximum_billable_hours": "3.25",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.995"
+    },
+    {
+      "job_id": "parsimonia-untouched-pair-20260719",
+      "role": "untouched_confirmation",
+      "seed": 20260719,
+      "arms": [
+        "baseline",
+        "acn"
+      ],
+      "status": "confirmatory_registered_not_run",
+      "maximum_billable_hours": "3.25",
+      "maximum_rate_usd_per_hour": "0.30",
+      "maximum_ancillary_usd": "0.02",
+      "worst_case_charge_usd": "0.995"
+    },
+    {
+      "job_id": "parsimonia-untouched-pair-20260720",
+      "role": "untouched_confirmation",
+      "seed": 20260720,
+      "arms": [
+        "baseline",
+        "acn"
+      ],
+      "status": "confirmatory_registered_not_run",
       "maximum_billable_hours": "3.25",
       "maximum_rate_usd_per_hour": "0.30",
       "maximum_ancillary_usd": "0.02",
@@ -256,13 +300,15 @@
   "cost_ledger": {
     "currency": "USD",
     "campaign_cap_usd": "10.00",
-    "spent_to_date_usd": "0.00",
+    "spent_to_date_usd": "0.32",
     "reserved_job_ids": [
       "parsimonia-discovery-pair-1337",
-      "parsimonia-untouched-pair-20260718"
+      "parsimonia-untouched-pair-20260718",
+      "parsimonia-untouched-pair-20260719",
+      "parsimonia-untouched-pair-20260720"
     ],
-    "reserved_worst_case_usd": "1.990",
-    "uncommitted_balance_usd": "8.010",
+    "reserved_worst_case_usd": "3.980",
+    "uncommitted_balance_usd": "5.700",
     "maximum_charge_per_job_exclusive_usd": "1.00",
     "charge_formula": "gpu_count * maximum_billable_hours * maximum_rate_usd_per_hour + maximum_ancillary_usd",
     "failed_or_rejected_pod_charges_count_against_cap": true
@@ -270,17 +316,17 @@
   "launch_readiness": {
     "status": "blocked_fail_closed",
     "blockers": [
-      "immutable container image digest is not registered",
-      "RunPod quote, provider offer, data center, machine, and returned rate are not bound",
-      "pinned runpodctl watchdog is not installed locally",
-      "artifact retrieval and termination watchdog has not been implemented or tested",
-      "explicit launch authorization is absent"
+      "this science preflight never authorizes launches; provider execution requires the Orchestration launch gate and a user-authorized spend ledger"
     ]
   },
   "authorization": {
-    "authorized_by": null,
-    "authorized_job_ids": null,
-    "maximum_cumulative_usd": null,
-    "authorized_at": null
+    "authorized_by": "user (session directive 2026-07-19: confirmatory campaign, <=5 USD per run, <=50 USD total, 6-hour window)",
+    "authorized_job_ids": [
+      "parsimonia-untouched-pair-20260718",
+      "parsimonia-untouched-pair-20260719",
+      "parsimonia-untouched-pair-20260720"
+    ],
+    "maximum_cumulative_usd": "2.985",
+    "authorized_at": "2026-07-19T08:45:00-05:00"
   }
 }

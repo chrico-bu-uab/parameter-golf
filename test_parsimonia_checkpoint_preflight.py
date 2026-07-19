@@ -66,8 +66,8 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         )
         self.assertEqual(result["science_binding"], "valid")
         self.assertEqual(result["campaign_cap_usd"], "10.00")
-        self.assertEqual(result["reserved_worst_case_usd"], "1.99")
-        self.assertEqual(result["uncommitted_balance_usd"], "8.01")
+        self.assertEqual(result["reserved_worst_case_usd"], "3.98")
+        self.assertEqual(result["uncommitted_balance_usd"], "5.70")
         self.assertTrue(result["every_job_strictly_below_one_usd"])
         self.assertEqual(
             set(result["per_job_worst_case_usd"].values()),
@@ -83,8 +83,8 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
             CAMPAIGN, root=ROOT, repository_provenance_path=None
         )
         self.assertEqual(result["discovery_seed"], 1337)
-        self.assertEqual(result["untouched_seed"], 20260718)
-        self.assertEqual(result["untouched_seed_status"], "locked_until_discovery_freeze")
+        self.assertEqual(result["untouched_seeds"], [20260718, 20260719, 20260720])
+        self.assertEqual(result["untouched_seed_status"], "confirmatory_registered_not_run")
 
     def test_job_at_or_above_one_dollar_fails_closed(self) -> None:
         campaign = _load_campaign()
@@ -112,11 +112,11 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "training-only protocol"):
             _validate_modified(campaign)
 
-    def test_untouched_seed_cannot_be_partially_unlocked(self) -> None:
+    def test_confirmatory_round_cannot_drift_from_frozen_registration(self) -> None:
         campaign = _load_campaign()
         untouched = campaign["science_registration"]["rounds"][1]
         untouched["discovery_result_sha256"] = "a" * 64
-        with self.assertRaisesRegex(ValueError, "must remain locked"):
+        with self.assertRaisesRegex(ValueError, "frozen design registration"):
             _validate_modified(campaign)
 
     def test_provider_offer_binding_is_atomic(self) -> None:
@@ -133,7 +133,7 @@ class ParsimoniaCheckpointPreflightTests(unittest.TestCase):
 
     def test_partial_authorization_fails_closed(self) -> None:
         campaign = _load_campaign()
-        campaign["authorization"]["authorized_by"] = "user"
+        campaign["authorization"]["authorized_by"] = None
         with self.assertRaisesRegex(ValueError, "entirely null or entirely populated"):
             _validate_modified(campaign)
 

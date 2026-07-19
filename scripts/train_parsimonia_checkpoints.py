@@ -192,8 +192,10 @@ def load_run_config(path: Path, *, require_empty_output: bool) -> tuple[dict, di
     if len(jobs) != 1:
         raise ValueError("job_id must identify exactly one registered job")
     job = jobs[0]
-    if job["role"] != "discovery" or job["status"] != "registered_not_run":
-        raise ValueError("runner accepts only the registered discovery job; untouched stays locked")
+    if job["role"] != "untouched_confirmation" or job["status"] != "confirmatory_registered_not_run":
+        raise ValueError(
+            "runner accepts only frozen confirmatory jobs; discovery is complete and immutable"
+        )
     output_directory = _validate_output_directory(
         config["output_directory"], require_empty=require_empty_output
     )

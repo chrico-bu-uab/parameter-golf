@@ -99,6 +99,9 @@ OPTIMIZER_FIELDS = {
     "grad_clip_norm",
 }
 RUNNER_FIELDS = {"status", "path", "sha256", "required_behavior"}
+CONFIRMATORY_SEEDS = (20260718, 20260719, 20260720)
+CONFIRMATORY_DESIGN_PATH = "PARSIMONIA_CONFIRMATORY_DESIGN.md"
+DISCOVERY_RESULT_SHA256 = "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4"
 ROUND_FIELDS = {
     "role",
     "seed",
@@ -488,36 +491,39 @@ def validate_campaign(
         raise ValueError("checkpoint_runner.status is not registered")
 
     rounds = science["rounds"]
-    if not isinstance(rounds, list) or len(rounds) != 2:
-        raise ValueError("science_registration.rounds must contain discovery and untouched roles")
+    if not isinstance(rounds, list) or len(rounds) != 1 + len(CONFIRMATORY_SEEDS):
+        raise ValueError("science_registration.rounds must contain discovery and the frozen confirmatory pairs")
     for index, round_entry in enumerate(rounds):
         _exact(round_entry, ROUND_FIELDS, f"science_registration.rounds[{index}]")
         _positive_int(round_entry["seed"], f"science_registration.rounds[{index}].seed")
-        _nullable_sha(round_entry["discovery_result_sha256"], "round.discovery_result_sha256")
-        _nullable_sha(round_entry["frozen_prediction_config_sha256"], "round.frozen_prediction_config_sha256")
-    if [entry["role"] for entry in rounds] != ["discovery", "untouched_confirmation"]:
-        raise ValueError("science_registration.rounds must order discovery before untouched confirmation")
-    if len({entry["seed"] for entry in rounds}) != 2:
-        raise ValueError("discovery and untouched seeds must differ")
-    discovery, untouched = rounds
+    if [entry["role"] for entry in rounds] != ["discovery"] + ["untouched_confirmation"] * len(CONFIRMATORY_SEEDS):
+        raise ValueError("science_registration.rounds must order discovery before the confirmatory pairs")
+    if len({entry["seed"] for entry in rounds}) != len(rounds):
+        raise ValueError("discovery and confirmatory seeds must all differ")
+    design_path = _repo_file(root, CONFIRMATORY_DESIGN_PATH, "confirmatory design document")
+    design_sha = _sha256(design_path)
+    discovery = rounds[0]
     if discovery != {
         "role": "discovery",
         "seed": 1337,
         "job_id": "parsimonia-discovery-pair-1337",
-        "status": "registered_not_run",
-        "discovery_result_sha256": None,
-        "frozen_prediction_config_sha256": None,
+        "status": "complete_exploratory",
+        "discovery_result_sha256": DISCOVERY_RESULT_SHA256,
+        "frozen_prediction_config_sha256": design_sha,
     }:
-        raise ValueError("discovery round differs from its not-run registration")
-    if untouched != {
-        "role": "untouched_confirmation",
-        "seed": 20260718,
-        "job_id": "parsimonia-untouched-pair-20260718",
-        "status": "locked_until_discovery_freeze",
-        "discovery_result_sha256": None,
-        "frozen_prediction_config_sha256": None,
-    }:
-        raise ValueError("untouched round must remain locked with null discovery/freeze hashes")
+        raise ValueError("discovery round differs from its frozen completed registration")
+    for round_entry, seed in zip(rounds[1:], CONFIRMATORY_SEEDS):
+        if round_entry != {
+            "role": "untouched_confirmation",
+            "seed": seed,
+            "job_id": f"parsimonia-untouched-pair-{seed}",
+            "status": "confirmatory_registered_not_run",
+            "discovery_result_sha256": DISCOVERY_RESULT_SHA256,
+            "frozen_prediction_config_sha256": design_sha,
+        }:
+            raise ValueError(
+                "confirmatory rounds must match the frozen design registration exactly"
+            )
 
     provider = _exact(campaign["provider_contract"], PROVIDER_FIELDS, "provider_contract")
     provider_expected = {
@@ -614,8 +620,8 @@ def validate_campaign(
         _string_list(execution[key], f"execution_contract.{key}")
 
     jobs = campaign["jobs"]
-    if not isinstance(jobs, list) or len(jobs) != 2:
-        raise ValueError("jobs must contain exactly the discovery and untouched pairs")
+    if not isinstance(jobs, list) or len(jobs) != 1 + len(CONFIRMATORY_SEEDS):
+        raise ValueError("jobs must contain exactly the discovery and frozen confirmatory pairs")
     job_by_id = {}
     worst_case_by_id = {}
     exclusive_cap = _decimal(
@@ -700,8 +706,8 @@ def validate_campaign(
         "campaign_id": campaign_id,
         "science_binding": "valid",
         "discovery_seed": discovery["seed"],
-        "untouched_seed": untouched["seed"],
-        "untouched_seed_status": untouched["status"],
+        "untouched_seeds": [entry["seed"] for entry in rounds[1:]],
+        "untouched_seed_status": "confirmatory_registered_not_run",
         "checkpoint_runner_ready": runner_ready,
         "immutable_image_ready": image_ready,
         "provider_offer_ready": offer_ready,

@@ -159,7 +159,7 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
         )
         self.assertNotEqual(process.returncode, 0)
 
-    def test_production_config_accepts_only_the_discovery_job(self) -> None:
+    def test_production_config_accepts_only_frozen_confirmatory_jobs(self) -> None:
         campaign_sha256 = sha256_file(CAMPAIGN)
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -171,7 +171,7 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
                 "campaign_sha256": campaign_sha256,
                 "repository_provenance_path": str(PROVENANCE),
                 "repository_provenance_sha256": sha256_file(PROVENANCE),
-                "job_id": "parsimonia-discovery-pair-1337",
+                "job_id": "parsimonia-untouched-pair-20260718",
                 "output_directory": str(output),
                 "device": "cuda:0",
                 "dtype": "bfloat16",
@@ -184,9 +184,9 @@ class ParsimoniaCheckpointRunnerTests(unittest.TestCase):
             )
             self.assertEqual(loaded, config)
             self.assertEqual(loaded_output, output)
-            config["job_id"] = "parsimonia-untouched-pair-20260718"
+            config["job_id"] = "parsimonia-discovery-pair-1337"
             config_path.write_text(json.dumps(config), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "untouched stays locked"):
+            with self.assertRaisesRegex(ValueError, "discovery is complete and immutable"):
                 load_run_config(config_path, require_empty_output=False)
 
     def _write_synthetic_arm(
