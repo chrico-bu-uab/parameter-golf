@@ -99,6 +99,8 @@ INFLUENTIAL_ENVIRONMENT = {
     "LOCAL_RANK",
     "MAX_WALLCLOCK_SECONDS",
     "RANK",
+    "READOUT_MODE",
+    "ROUTER_BALANCE_LAMBDA",
     "SEED",
     "TOKENIZER_PATH",
     "TRAIN_BATCH_TOKENS",
@@ -110,8 +112,15 @@ INFLUENTIAL_ENVIRONMENT = {
 ARM_FILE_NAMES = {
     "baseline": "baseline-final-step-000256.pt",
     "acn": "acn-final-step-000256.pt",
+    "router": "router-final-step-000256.pt",
+    "router_balanced": "router-balanced-final-step-000256.pt",
 }
-ARM_LOG_NAMES = {"baseline": "baseline.log", "acn": "acn.log"}
+ARM_LOG_NAMES = {
+    "baseline": "baseline.log",
+    "acn": "acn.log",
+    "router": "router.log",
+    "router_balanced": "router-balanced.log",
+}
 FULL_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 DETERMINISTIC_CUBLAS_WORKSPACE = ":4096:8"
 
@@ -192,9 +201,14 @@ def load_run_config(path: Path, *, require_empty_output: bool) -> tuple[dict, di
     if len(jobs) != 1:
         raise ValueError("job_id must identify exactly one registered job")
     job = jobs[0]
-    if job["role"] != "untouched_confirmation" or job["status"] != "confirmatory_registered_not_run":
+    acceptable = {
+        ("untouched_confirmation", "confirmatory_registered_not_run"),
+        ("screen", "screen_registered_not_run"),
+    }
+    if (job["role"], job["status"]) not in acceptable:
         raise ValueError(
-            "runner accepts only frozen confirmatory jobs; discovery is complete and immutable"
+            "runner accepts only frozen not-run confirmatory or screen jobs; "
+            "completed registrations are immutable"
         )
     output_directory = _validate_output_directory(
         config["output_directory"], require_empty=require_empty_output
@@ -265,12 +279,13 @@ def _build_model(
     acn_output: bool,
     device: torch.device,
     dtype: torch.dtype,
+    readout_mode: str | None = None,
 ) -> training.GPT:
     if set(model_spec) != MODEL_FIELDS:
         raise ValueError(f"model contract keys must be exactly {sorted(MODEL_FIELDS)}")
     if model_spec["tie_embeddings"] is not True:
         raise ValueError("registered runner requires tied embeddings")
-    model = training.GPT(**model_spec, acn_output=acn_output).to(device)
+    model = training.GPT(**model_spec, acn_output=acn_output, readout_mode=readout_mode).to(device)
     if dtype == torch.bfloat16:
         model.bfloat16()
         for module in model.modules():
@@ -305,6 +320,9 @@ def _build_optimizers(
         scalar_parameters.append(model.skip_weights)
     if model.output_scales is not None:
         scalar_parameters.append(model.output_scales)
+    if model.readout_router_weight is not None:
+        scalar_parameters.append(model.readout_router_weight)
+        scalar_parameters.append(model.readout_router_bias)
 
     token_lr = float(optimizer_spec["tied_embed_lr"])
     optimizer_token = torch.optim.Adam(
@@ -339,6 +357,8 @@ def train_arm_core(
     seed: int,
     acn_output: bool,
     iterations: int,
+    readout_mode: str | None = None,
+    router_balance_lambda: float = 0.0,
     warmup_steps: int,
     train_batch_tokens: int,
     train_seq_len: int,
@@ -378,7 +398,18 @@ def train_arm_core(
         enable_mem_efficient_sdp(False)
         enable_math_sdp(False)
 
-    model = _build_model(model_spec, acn_output=acn_output, device=device, dtype=dtype)
+    model = _build_model(
+        model_spec,
+        acn_output=acn_output,
+        device=device,
+        dtype=dtype,
+        readout_mode=readout_mode,
+    )
+    if router_balance_lambda < 0.0:
+        raise ValueError("router_balance_lambda must be nonnegative")
+    if router_balance_lambda > 0.0 and model.readout_router_weight is None:
+        raise ValueError("router_balance_lambda requires the router readout")
+    model.router_balance_lambda = float(router_balance_lambda)
     optimizers, optimizer_muon = _build_optimizers(
         model, optimizer_spec, fused_adam=device.type == "cuda"
     )
@@ -496,6 +527,14 @@ def run_registered_arm(config_path: Path, arm_name: str) -> dict:
         raise ValueError("arm must be one of the registered job arms")
     arm = next(value for value in science["arms"] if value["name"] == arm_name)
     acn_output = arm["environment"]["ACN_OUTPUT"] == "1"
+    readout_mode = arm["environment"].get(
+        "READOUT_MODE", "acn" if acn_output else "baseline"
+    )
+    router_balance_lambda = float(arm["environment"].get("ROUTER_BALANCE_LAMBDA", "0"))
+    if readout_mode == "router_balanced":
+        readout_mode = "router"
+        if router_balance_lambda <= 0.0:
+            raise ValueError("router_balanced arm requires a positive balance lambda")
     training_contract = science["training_contract"]
     files = [(REPO_ROOT / entry["path"]).resolve() for entry in science["training_shards"]]
 
@@ -508,6 +547,8 @@ def run_registered_arm(config_path: Path, arm_name: str) -> dict:
         optimizer_spec=training_contract["optimizer"],
         seed=int(round_entry["seed"]),
         acn_output=acn_output,
+        readout_mode=readout_mode,
+        router_balance_lambda=router_balance_lambda,
         iterations=int(training_contract["iterations"]),
         warmup_steps=int(training_contract["warmup_steps"]),
         train_batch_tokens=int(training_contract["train_batch_tokens"]),
@@ -747,7 +788,7 @@ def finalize_pair_artifacts(
         "role": job["role"],
         "seed": round_entry["seed"],
         "arms": job["arms"],
-        "only_registered_arm_difference": "ACN_OUTPUT",
+        "only_registered_arm_difference": job["arm_difference"],
         "completed_steps_per_arm": science["training_contract"]["checkpoint_step"],
         "repository_ref": science["repository_ref"],
         "train_source_path": science["train_source_path"],

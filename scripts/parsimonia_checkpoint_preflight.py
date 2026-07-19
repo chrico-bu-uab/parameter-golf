@@ -101,6 +101,9 @@ OPTIMIZER_FIELDS = {
 RUNNER_FIELDS = {"status", "path", "sha256", "required_behavior"}
 CONFIRMATORY_SEEDS = (20260718, 20260719, 20260720)
 CONFIRMATORY_DESIGN_PATH = "PARSIMONIA_CONFIRMATORY_DESIGN.md"
+SCREEN_SEEDS = (20260723, 20260724)
+SCREEN_DESIGN_PATH = "PARSIMONIA_SCREEN_DESIGN.md"
+SCREEN_ARMS = ["baseline", "acn", "router", "router_balanced"]
 DISCOVERY_RESULT_SHA256 = "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4"
 ROUND_FIELDS = {
     "role",
@@ -171,6 +174,7 @@ JOB_FIELDS = {
     "role",
     "seed",
     "arms",
+    "arm_difference",
     "status",
     "maximum_billable_hours",
     "maximum_rate_usd_per_hour",
@@ -416,16 +420,28 @@ def validate_campaign(
         raise ValueError("science_registration.forbidden_data_globs must forbid FineWeb validation shards")
 
     arms = science["arms"]
-    if not isinstance(arms, list) or len(arms) != 2:
-        raise ValueError("science_registration.arms must contain exactly two arms")
+    if not isinstance(arms, list) or len(arms) != 4:
+        raise ValueError("science_registration.arms must contain the four registered screen arms")
     expected_arms = [
         {"name": "baseline", "environment": {"ACN_OUTPUT": "0"}},
         {"name": "acn", "environment": {"ACN_OUTPUT": "1"}},
+        {
+            "name": "router",
+            "environment": {"ACN_OUTPUT": "0", "READOUT_MODE": "router"},
+        },
+        {
+            "name": "router_balanced",
+            "environment": {
+                "ACN_OUTPUT": "0",
+                "READOUT_MODE": "router_balanced",
+                "ROUTER_BALANCE_LAMBDA": "0.01",
+            },
+        },
     ]
     for index, arm in enumerate(arms):
         _exact(arm, ARM_FIELDS, f"science_registration.arms[{index}]")
     if arms != expected_arms:
-        raise ValueError("science_registration.arms must be the registered baseline/ACN pair")
+        raise ValueError("science_registration.arms must equal the frozen four-arm registry")
 
     training = _exact(science["training_contract"], TRAINING_FIELDS, "training_contract")
     expected_training = {
@@ -491,13 +507,24 @@ def validate_campaign(
         raise ValueError("checkpoint_runner.status is not registered")
 
     rounds = science["rounds"]
-    if not isinstance(rounds, list) or len(rounds) != 1 + len(CONFIRMATORY_SEEDS):
-        raise ValueError("science_registration.rounds must contain discovery and the frozen confirmatory pairs")
+    expected_round_count = 1 + len(CONFIRMATORY_SEEDS) + len(SCREEN_SEEDS)
+    if not isinstance(rounds, list) or len(rounds) != expected_round_count:
+        raise ValueError(
+            "science_registration.rounds must contain discovery, the confirmatory pairs, "
+            "and the frozen screen quads"
+        )
     for index, round_entry in enumerate(rounds):
         _exact(round_entry, ROUND_FIELDS, f"science_registration.rounds[{index}]")
         _positive_int(round_entry["seed"], f"science_registration.rounds[{index}].seed")
-    if [entry["role"] for entry in rounds] != ["discovery"] + ["untouched_confirmation"] * len(CONFIRMATORY_SEEDS):
-        raise ValueError("science_registration.rounds must order discovery before the confirmatory pairs")
+    expected_roles = (
+        ["discovery"]
+        + ["untouched_confirmation"] * len(CONFIRMATORY_SEEDS)
+        + ["screen"] * len(SCREEN_SEEDS)
+    )
+    if [entry["role"] for entry in rounds] != expected_roles:
+        raise ValueError(
+            "science_registration.rounds must order discovery, confirmation, then screen"
+        )
     if len({entry["seed"] for entry in rounds}) != len(rounds):
         raise ValueError("discovery and confirmatory seeds must all differ")
     design_path = _repo_file(root, CONFIRMATORY_DESIGN_PATH, "confirmatory design document")
@@ -512,7 +539,7 @@ def validate_campaign(
         "frozen_prediction_config_sha256": design_sha,
     }:
         raise ValueError("discovery round differs from its frozen completed registration")
-    for round_entry, seed in zip(rounds[1:], CONFIRMATORY_SEEDS):
+    for round_entry, seed in zip(rounds[1 : 1 + len(CONFIRMATORY_SEEDS)], CONFIRMATORY_SEEDS):
         if round_entry != {
             "role": "untouched_confirmation",
             "seed": seed,
@@ -524,6 +551,18 @@ def validate_campaign(
             raise ValueError(
                 "confirmatory rounds must match the frozen design registration exactly"
             )
+    screen_design_path = _repo_file(root, SCREEN_DESIGN_PATH, "screen design document")
+    screen_design_sha = _sha256(screen_design_path)
+    for round_entry, seed in zip(rounds[1 + len(CONFIRMATORY_SEEDS) :], SCREEN_SEEDS):
+        if round_entry != {
+            "role": "screen",
+            "seed": seed,
+            "job_id": f"parsimonia-screen-quad-{seed}",
+            "status": "screen_registered_not_run",
+            "discovery_result_sha256": DISCOVERY_RESULT_SHA256,
+            "frozen_prediction_config_sha256": screen_design_sha,
+        }:
+            raise ValueError("screen rounds must match the frozen screen registration exactly")
 
     provider = _exact(campaign["provider_contract"], PROVIDER_FIELDS, "provider_contract")
     provider_expected = {
@@ -633,8 +672,25 @@ def validate_campaign(
         job_id = _nonempty_string(job["job_id"], f"jobs[{index}].job_id")
         if job_id in job_by_id:
             raise ValueError("job IDs must be unique")
-        if job["arms"] != ["baseline", "acn"]:
-            raise ValueError("every job must contain the paired baseline/ACN arms")
+        registered_arm_names = [arm["name"] for arm in arms]
+        job_arms = job["arms"]
+        if (
+            not isinstance(job_arms, list)
+            or len(job_arms) < 2
+            or len(set(job_arms)) != len(job_arms)
+            or any(name not in registered_arm_names for name in job_arms)
+        ):
+            raise ValueError("job arms must be distinct registered arm names")
+        if job["role"] == "screen":
+            if job_arms != SCREEN_ARMS:
+                raise ValueError("screen jobs must run exactly the frozen four arms")
+            if job["arm_difference"] != "READOUT_MODE":
+                raise ValueError("screen jobs differ only in READOUT_MODE")
+        else:
+            if job_arms != ["baseline", "acn"]:
+                raise ValueError("paired jobs must contain the baseline/ACN arms")
+            if job["arm_difference"] != "ACN_OUTPUT":
+                raise ValueError("paired jobs differ only in ACN_OUTPUT")
         hours = _decimal(job["maximum_billable_hours"], f"jobs[{index}].maximum_billable_hours")
         job_rate = _decimal(job["maximum_rate_usd_per_hour"], f"jobs[{index}].maximum_rate")
         ancillary = _decimal(job["maximum_ancillary_usd"], f"jobs[{index}].maximum_ancillary", allow_zero=True)

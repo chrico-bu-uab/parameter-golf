@@ -675,8 +675,16 @@ class GPT(nn.Module):
         rope_base: float,
         qk_gain_init: float,
         acn_output: bool = False,
+        readout_mode: str | None = None,
     ):
         super().__init__()
+        if readout_mode is None:
+            readout_mode = "acn" if acn_output else "baseline"
+        if readout_mode not in ("baseline", "acn", "router"):
+            raise ValueError(f"unknown readout_mode {readout_mode!r}")
+        if acn_output and readout_mode != "acn":
+            raise ValueError("acn_output=True conflicts with a non-ACN readout_mode")
+        self.readout_mode = readout_mode
         if logit_softcap <= 0.0:
             raise ValueError(f"logit_softcap must be positive, got {logit_softcap}")
         self.tie_embeddings = tie_embeddings
@@ -687,7 +695,24 @@ class GPT(nn.Module):
         self.num_decoder_layers = num_layers - self.num_encoder_layers
         self.num_skip_weights = min(self.num_encoder_layers, self.num_decoder_layers)
         self.skip_weights = nn.Parameter(torch.ones(self.num_skip_weights, model_dim, dtype=torch.float32))
-        self.output_scales = nn.Parameter(torch.zeros(num_layers, dtype=torch.float32)) if acn_output else None
+        self.output_scales = (
+            nn.Parameter(torch.zeros(num_layers, dtype=torch.float32))
+            if readout_mode == "acn"
+            else None
+        )
+        # Zero-init raw Parameters: consumes no RNG, so every shared parameter's
+        # initialization draw is identical across all four screen arms.
+        self.readout_router_weight = (
+            nn.Parameter(torch.zeros(num_layers, model_dim, dtype=torch.float32))
+            if readout_mode == "router"
+            else None
+        )
+        self.readout_router_bias = (
+            nn.Parameter(torch.zeros(num_layers, dtype=torch.float32))
+            if readout_mode == "router"
+            else None
+        )
+        self.router_balance_lambda = 0.0
         self.blocks = nn.ModuleList(
             [
                 Block(
@@ -744,13 +769,35 @@ class GPT(nn.Module):
 
         return x0, x, tuple(hidden_states)
 
+    def _router_gates(self, x: Tensor) -> Tensor:
+        """Per-token, per-layer readout gates conditioned on the final block state."""
+        weight = self.readout_router_weight.to(dtype=x.dtype)
+        bias = self.readout_router_bias.to(dtype=x.dtype)
+        return x @ weight.T + bias
+
     def apply_output_readout(self, x: Tensor, hidden_states: tuple[Tensor, ...]) -> Tensor:
-        """Apply the optional ACN accumulator to a completed block trajectory."""
-        if self.output_scales is not None:
+        """Apply the optional ACN accumulator or token router to a block trajectory."""
+        if self.readout_router_weight is not None:
+            gates = self._router_gates(x)
+            for i, h in enumerate(hidden_states):
+                x = x + gates[..., i : i + 1] * h
+        elif self.output_scales is not None:
             scales = self.output_scales.to(dtype=x.dtype)
             for i, h in enumerate(hidden_states):
                 x = x + scales[i] * h
         return x
+
+    def router_occupancy_balance(self, x: Tensor) -> Tensor:
+        """Aggregate occupancy-balance penalty: 0 at uniform, L-1 at full collapse.
+
+        Occupancy is the normalized mean absolute gate per layer, aggregated over
+        the batch before normalization (aggregate balance per the charter; hard
+        per-token statistics stay diagnostics, never a target).
+        """
+        gates = self._router_gates(x)
+        occupancy = gates.abs().mean(dim=(0, 1))
+        occupancy = occupancy / (occupancy.sum() + 1e-6)
+        return occupancy.shape[0] * (occupancy**2).sum() - 1.0
 
     def encode_hidden_states_with_block_mask(
         self,
@@ -831,6 +878,9 @@ class GPT(nn.Module):
 
     def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
         _, x, hidden_states = self.encode_hidden_states(input_ids)
+        balance = None
+        if self.readout_router_weight is not None and self.router_balance_lambda > 0.0:
+            balance = self.router_occupancy_balance(x)
         x = self.apply_output_readout(x, hidden_states)
 
         x = self.final_norm(x).reshape(-1, x.size(-1))
@@ -842,7 +892,10 @@ class GPT(nn.Module):
                 raise RuntimeError("lm_head is required when tie_embeddings=False")
             logits_proj = self.lm_head(x)
         logits = self.logit_softcap * torch.tanh(logits_proj / self.logit_softcap)
-        return F.cross_entropy(logits.float(), targets, reduction="mean")
+        loss = F.cross_entropy(logits.float(), targets, reduction="mean")
+        if balance is not None:
+            loss = loss + self.router_balance_lambda * balance.float()
+        return loss
 
 
 # -----------------------------
