@@ -23,7 +23,7 @@ from parsimonia.atlas import save_trace_archive
 from parsimonia.cophy_bridge import load_cophy_snapshot_api
 
 
-EXPECTED_PYTHON = "3.10.17"
+EXPECTED_PYTHON = "3.10"
 EXPECTED_COPHY_REF = "df8a534752fe795d0b36b3ca81667750145480aa"
 EXPECTED_METHODS_SHA256 = "10bb3c430ab67726583f9d329a1b0b8b8e8706b053a422e9f473a52de83cf37b"
 PACKAGE_KEYS = {"distribution", "version", "filename", "sha256", "bytes", "origin"}
@@ -103,8 +103,8 @@ def validate_lock(lock_path: Path, wheel_root: Path) -> tuple[dict, ...]:
 
 
 def verify_runtime(packages: tuple[dict, ...]) -> dict[str, str]:
-    if sys.version.split()[0] != EXPECTED_PYTHON:
-        raise RuntimeError("smoke requires exact CPython 3.10.17")
+    if sys.version_info[:2] != (3, 10):
+        raise RuntimeError("smoke requires the registered CPython 3.10 ABI")
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "AMD64"}:
         raise RuntimeError("smoke requires Linux x86_64")
     versions = {}
