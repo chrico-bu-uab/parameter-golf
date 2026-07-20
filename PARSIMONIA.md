@@ -120,6 +120,26 @@ capture, ablation, and frozen prediction contracts only. Seventeen CPU semantic,
 schema, reproducibility, and synthetic-geometry tests pass. They contain no
 empirical claim about representation geometry, block value, or ACN.
 
+## AtlasBudget continuation (design and tooling only)
+
+The next research line uses the confirmed geometry predictor offline to choose a
+**static** six-of-nine-block subnetwork; it does not revive ACN or either failed
+router. `parsimonia/static_subnetwork.py` physically replaces omitted blocks with
+parameter-free identities while preserving their depth slots and the registered
+U-net skip schedule. Bounded tests prove exact agreement with the existing
+identity-bypass semantics and verify that omitted block parameters disappear from
+the state dict.
+
+`scripts/build_atlasbudget_selectors.py` freezes deterministic geometry, PPL/block-
+importance, uniform-depth, and fixed-random masks. `scripts/evaluate_atlasbudget_masks.py`
+preserves per-context BPB vectors on an explicit sealed interval, and
+`scripts/atlasbudget_a1_verdict.py` implements the pre-named five-seed exact sign
+test plus separate kill/graduation gates. These are implementation artifacts only:
+no A1 teacher or outcome exists, no model-improvement claim is licensed, and no paid
+launch is authorized. The paper/model program and A1 design live in Orchestration at
+`specs/atlasbudget-program-2026-07-20.md` and
+`specs/atlasselect-a1-design-2026-07-20.md`.
+
 A future paired checkpoint campaign must use identical seeds, steps, data
 order, probe rows, and model shape. Discovery geometry stays on training-only
 probe tokens. Any publishable performance claim requires a newly sealed
