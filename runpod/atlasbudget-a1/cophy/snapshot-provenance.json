@@ -1,0 +1,11 @@
+{
+  "commit": "df8a534752fe795d0b36b3ca81667750145480aa",
+  "files": {
+    "methods.py": {
+      "bytes": 16561,
+      "sha256": "10bb3c430ab67726583f9d329a1b0b8b8e8706b053a422e9f473a52de83cf37b"
+    }
+  },
+  "repository": "CoPhy",
+  "schema_version": 1
+}
