@@ -101,6 +101,17 @@ says nothing about validation performance, ACN benefit, converged models,
 or any other feature. The discovery pair (seed 1337, Spearman
 +0.933/+0.883) never entered the confirmatory statistic.
 
+**Four-arm screen completed 2026-07-19** (`PARSIMONIA_SCREEN_DESIGN.md`): the
+complete eight-checkpoint comparison was rerun together on one pinned RTX 3090
+against the same sealed 2^24-token prefix after invalidating the incomplete local
+MPS artifact. No arm met the pre-named two-seed survivor rule. Scalar ACN improved
+seed 20260723 BPB by 0.001202 but worsened seed 20260724 by 0.000040; both router
+arms were worse than baseline and ACN on both seeds. Therefore no arm advances to
+P4 equal-clock confirmation, and the router variants stop under the frozen screen
+contract. Raw CUDA results and the strict derived verdict are in
+`analysis/screen-2026-07-19/*-runpod.*`. This negative screen does not alter the
+separately confirmed geometry-predicts-ablation result.
+
 Historical note (superseded): before 2026-07-19 there were no retained
 paired baseline/ACN PyTorch checkpoints. The H100 work
 preserved logs but not `final_model.pt`; the available MLX models are short,
@@ -121,7 +132,7 @@ repeatedly.
 2. On aligned checkpoints, test the frozen neighbor-rearrangement feature
    against independently measured layer-ablation value. A single checkpoint is
    descriptive; prediction requires untouched checkpoint seeds.
-3. Freeze a four-arm screen: baseline, scalar ACN, token-conditioned Atlas
+3. Freeze and execute a four-arm screen: baseline, scalar ACN, token-conditioned Atlas
    router, and router plus occupancy balance.
 4. Confirm any equal-step survivor under equal clock.
 5. Add passive recurrent orbit meters; build a smooth conductor only if those

@@ -93,6 +93,33 @@ Let `BPB(arm, seed)` be the sealed-holdout bits per byte.
   charter. Survivors advance to P4 (equal-clock confirmation with fresh seeds
   and a frozen clock budget) — **no claim is made from the screen itself**.
 
+## Observed outcome (post-unseal, 2026-07-19)
+
+The complete eight-checkpoint comparison ran together on one pinned RTX 3090 with
+`eval_device = "cuda:0"`. The invalidated MPS artifact was not used. Strict recovery
+verification bound every checkpoint and result to the registered manifest and
+independently recomputed the pre-named survivor booleans.
+
+| Seed | baseline | acn | router | router_balanced |
+|---|---:|---:|---:|---:|
+| 20260723 | 1.611368145543 | 1.610166178380 | 1.632592588826 | 1.629430464349 |
+| 20260724 | 1.596138624638 | 1.596178960909 | 1.634826955871 | 1.651485378223 |
+
+Survivors: `acn = false`, `router = false`, `router_balanced = false`. ACN has
+mixed signs across seeds; both routers are worse than baseline and ACN on both
+seeds. No arm advances to P4. The routers stop, and scalar ACN does not graduate
+from this screen. These are screening results, not a language-modeling improvement
+claim and not evidence against the separately confirmed geometry predictor.
+
+Official recovered artifacts:
+
+- `analysis/screen-2026-07-19/holdout-20260723-runpod.json`, sha256
+  `19a2077e17806068e8f0f7afcb82c54c8e67d60d456e0bb143400cd462f0116c`;
+- `analysis/screen-2026-07-19/holdout-20260724-runpod.json`, sha256
+  `e565f2e7bd279b398655d40da80c035821943d250528f8a50ef7fb8dbd7ad13f`;
+- `analysis/screen-2026-07-19/screen-verdict-runpod.json`, sha256
+  `a8619d2c7b4bc3dfb9e72c969e1403f6bcf7a3f451d07b54b2cb69b569432a84`.
+
 ## Rules of conduct
 
 - No arm receives tuning after any holdout number is observed; λ and all

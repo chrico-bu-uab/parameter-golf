@@ -1,0 +1,43 @@
+{
+  "arms": {
+    "acn": {
+      "bytes": 40953597.0,
+      "checkpoint_sha256": "9c0b63c8654d2c5eb767ab40ea94e845df5eee285b13a8ebe51afc92f7feef7b",
+      "holdout_bpb": 1.6101661601471464,
+      "holdout_loss_nats_per_token": 2.724383946682792,
+      "readout_mode": "acn",
+      "tokens": 16777216.0
+    },
+    "baseline": {
+      "bytes": 40953597.0,
+      "checkpoint_sha256": "d8c3e392520382def2706e317f46df1f3e7494a5b02a9279842d857928d761b3",
+      "holdout_bpb": 1.6113681187778872,
+      "holdout_loss_nats_per_token": 2.7264176478493027,
+      "readout_mode": "baseline",
+      "tokens": 16777216.0
+    },
+    "router": {
+      "bytes": 40953597.0,
+      "checkpoint_sha256": "4fc7293928d7a2291e6c61be185d8def4e4826fbc4d6384a3255a7a701e724c8",
+      "holdout_bpb": 1.6325925604443718,
+      "holdout_loss_nats_per_token": 2.7623291764757596,
+      "readout_mode": "router",
+      "tokens": 16777216.0
+    },
+    "router_balanced": {
+      "bytes": 40953597.0,
+      "checkpoint_sha256": "9b171047a8b60a7cd1bef443d706c776883fc6f505a606525e468708cd2244f1",
+      "holdout_bpb": 1.6294304412652776,
+      "holdout_loss_nats_per_token": 2.7569789045955986,
+      "readout_mode": "router",
+      "tokens": 16777216.0
+    }
+  },
+  "eval_device": "mps",
+  "eval_token_limit": 16777216,
+  "holdout_shard_sha256": "1e83ccea245bda9a3ed695d1d11abd24da8cb2b48808574a32bb1c0ff3c7bf35",
+  "schema_name": "parsimonia.screen_holdout_result",
+  "schema_version": 1,
+  "seed": 20260723,
+  "train_seq_len": 1024
+}

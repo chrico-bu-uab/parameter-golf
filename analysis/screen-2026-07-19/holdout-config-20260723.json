@@ -1,0 +1,49 @@
+{
+  "arms": {
+    "acn": {
+      "checkpoint_path": "/Users/temp/PycharmProjects/Orchestration/tmp/runpod-artifacts/parameter-golf/parsimonia-screen-quad-20260723-runpod-02/results/acn-final-step-000256.pt",
+      "checkpoint_sha256": "9c0b63c8654d2c5eb767ab40ea94e845df5eee285b13a8ebe51afc92f7feef7b",
+      "readout_mode": "acn"
+    },
+    "baseline": {
+      "checkpoint_path": "/Users/temp/PycharmProjects/Orchestration/tmp/runpod-artifacts/parameter-golf/parsimonia-screen-quad-20260723-runpod-02/results/baseline-final-step-000256.pt",
+      "checkpoint_sha256": "d8c3e392520382def2706e317f46df1f3e7494a5b02a9279842d857928d761b3",
+      "readout_mode": "baseline"
+    },
+    "router": {
+      "checkpoint_path": "/Users/temp/PycharmProjects/Orchestration/tmp/runpod-artifacts/parameter-golf/parsimonia-screen-quad-20260723-runpod-02/results/router-final-step-000256.pt",
+      "checkpoint_sha256": "4fc7293928d7a2291e6c61be185d8def4e4826fbc4d6384a3255a7a701e724c8",
+      "readout_mode": "router"
+    },
+    "router_balanced": {
+      "checkpoint_path": "/Users/temp/PycharmProjects/Orchestration/tmp/runpod-artifacts/parameter-golf/parsimonia-screen-quad-20260723-runpod-02/results/router-balanced-final-step-000256.pt",
+      "checkpoint_sha256": "9b171047a8b60a7cd1bef443d706c776883fc6f505a606525e468708cd2244f1",
+      "readout_mode": "router"
+    }
+  },
+  "eval_batch_seqs": 8,
+  "eval_device": "mps",
+  "eval_token_limit": 16777216,
+  "holdout_shard_path": "/Users/temp/parameter-golf/data/datasets/fineweb10B_sp1024/fineweb_train_000009.bin",
+  "holdout_shard_sha256": "1e83ccea245bda9a3ed695d1d11abd24da8cb2b48808574a32bb1c0ff3c7bf35",
+  "model": {
+    "logit_softcap": 30.0,
+    "mlp_mult": 2,
+    "model_dim": 512,
+    "num_heads": 8,
+    "num_kv_heads": 4,
+    "num_layers": 9,
+    "qk_gain_init": 1.5,
+    "rope_base": 10000.0,
+    "tie_embeddings": true,
+    "tied_embed_init_std": 0.005,
+    "vocab_size": 1024
+  },
+  "output_path": "/Users/temp/parameter-golf/analysis/screen-2026-07-19/holdout-20260723.json",
+  "schema_name": "parsimonia.screen_holdout_config",
+  "schema_version": 1,
+  "seed": 20260723,
+  "tokenizer_path": "/Users/temp/parameter-golf/data/tokenizers/fineweb_1024_bpe.model",
+  "tokenizer_sha256": "4f5e8adb109c66b4886963bc75a7befd73bda36d27fd7102df8e9e66503b0e2a",
+  "train_seq_len": 1024
+}
