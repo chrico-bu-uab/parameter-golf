@@ -103,6 +103,11 @@ CONFIRMATORY_SEEDS = (20260718, 20260719, 20260720)
 CONFIRMATORY_DESIGN_PATH = "PARSIMONIA_CONFIRMATORY_DESIGN.md"
 SCREEN_SEEDS = (20260723, 20260724)
 SCREEN_DESIGN_PATH = "PARSIMONIA_SCREEN_DESIGN.md"
+# The campaign rounds bind the original pre-training freeze.  The tracked design
+# document later accumulated two explicitly labelled execution amendments and the
+# observed result, so its current record hash is intentionally different.
+SCREEN_FROZEN_REGISTRATION_SHA256 = "fa2e3a3db6353909ab0fa862028b386fda85dc38465da5c881441c85235c67b1"
+SCREEN_CURRENT_RECORD_SHA256 = "b783b2c4a6dcca123f266b6c856e069ca2acb8993273a1b5e4353e980df8fcc7"
 SCREEN_ARMS = ["baseline", "acn", "router", "router_balanced"]
 DISCOVERY_RESULT_SHA256 = "04f795817024280a651cb9bb6fe3a38949b27fd64ac96ad1e457d3170f8f98b4"
 ROUND_FIELDS = {
@@ -553,6 +558,8 @@ def validate_campaign(
             )
     screen_design_path = _repo_file(root, SCREEN_DESIGN_PATH, "screen design document")
     screen_design_sha = _sha256(screen_design_path)
+    if screen_design_sha != SCREEN_CURRENT_RECORD_SHA256:
+        raise ValueError("screen design current record SHA-256 mismatch")
     for round_entry, seed in zip(rounds[1 + len(CONFIRMATORY_SEEDS) :], SCREEN_SEEDS):
         if round_entry != {
             "role": "screen",
@@ -560,7 +567,7 @@ def validate_campaign(
             "job_id": f"parsimonia-screen-quad-{seed}",
             "status": "screen_registered_not_run",
             "discovery_result_sha256": DISCOVERY_RESULT_SHA256,
-            "frozen_prediction_config_sha256": screen_design_sha,
+            "frozen_prediction_config_sha256": SCREEN_FROZEN_REGISTRATION_SHA256,
         }:
             raise ValueError("screen rounds must match the frozen screen registration exactly")
 
