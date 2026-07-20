@@ -134,7 +134,10 @@ the state dict.
 importance, uniform-depth, and fixed-random masks. `scripts/evaluate_atlasbudget_masks.py`
 preserves per-context BPB vectors on an explicit sealed interval, and
 `scripts/atlasbudget_a1_verdict.py` implements the pre-named five-seed exact sign
-test plus separate kill/graduation gates. These are implementation artifacts only:
+test plus separate kill/graduation gates. `scripts/train_atlasbudget_teacher.py`
+reuses the proven Parsimonia training core but accepts only the registered A1 seeds,
+exact teacher/optimizer contract, `cuda:0`, and a hash-bound validation-free payload.
+These are implementation artifacts only:
 no A1 teacher or outcome exists, no model-improvement claim is licensed, and no paid
 launch is authorized. The paper/model program and A1 design live in Orchestration at
 `specs/atlasbudget-program-2026-07-20.md` and
